@@ -18,10 +18,13 @@
 import { smsHref, telHref } from '../../lib/text-cta';
 
 const sms = smsHref(Astro.url.pathname);
+// S453 (Preston): on the homepage the bar's Text button rings every 4 seconds,
+// the same ring as the menu's Text button.
+const home = (Astro.url.pathname.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/') === '/';
 ---
 
 <div class="textbar is-hidden" data-textbar inert style="view-transition-name: wc-textbar">
-  <a href={sms} class="textbar-text">Text Preston</a>
+  <a href={sms} class:list={['textbar-text', { 'textbar-ring': home }]}>Text Preston</a>
   <a href={telHref} class="textbar-call">Call</a>
 </div>
 
@@ -108,6 +111,24 @@ const sms = smsHref(Astro.url.pathname);
   }
   @media (prefers-reduced-motion: reduce) {
     .textbar { transition: none; }
+  }
+  .textbar-ring { position: relative; }
+  .textbar-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 rgba(77, 216, 168, 0.55);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .textbar-ring::after { animation: textbar-ring 4s ease-out 600ms infinite both; }
+    /* No repainting while the bar is tucked away. */
+    .textbar.is-hidden .textbar-ring::after { animation-play-state: paused; }
+  }
+  @keyframes textbar-ring {
+    0% { box-shadow: 0 0 0 0 rgba(77, 216, 168, 0.8), 0 0 14px 2px rgba(77, 216, 168, 0.5); }
+    30%, 100% { box-shadow: 0 0 0 12px rgba(77, 216, 168, 0), 0 0 14px 2px rgba(77, 216, 168, 0); }
   }
 </style>
 
