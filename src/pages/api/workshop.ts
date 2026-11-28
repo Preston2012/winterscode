@@ -33,6 +33,11 @@ interface WorkshopData {
     last_at?: string;      // ISO time of that push, so a cached read recomputes 'last'
     count_30d: number;
     repo_count: number;
+    // S453: deploys that went live through Preston's preview sign-off in
+    // the same 30 days, and the sites they reached. Counted on the fleet side
+    // from the ship ledger; absent when the job could not read it.
+    signed_30d?: number;
+    signed_sites?: number;
     source: 'live' | 'cached' | 'fallback';
   };
   lighthouse: {
@@ -216,7 +221,7 @@ async function fetchDeploys(kv?: KVNamespace): Promise<WorkshopData['deploys']> 
   const FRESH_SEC = 60 * 60;
   if (!kv) return FALLBACK.deploys;
   try {
-    const a = await kv.get<{ last_at?: string; count_30d?: number; repo_count?: number; pushed_at?: string }>(AGG_KEY, 'json');
+    const a = await kv.get<{ last_at?: string; count_30d?: number; repo_count?: number; signed_30d?: number; signed_sites?: number; pushed_at?: string }>(AGG_KEY, 'json');
     if (!a || typeof a.count_30d !== 'number' || typeof a.repo_count !== 'number') return FALLBACK.deploys;
     const t = a.last_at ? new Date(a.last_at).getTime() : NaN;
     const pushedMs = a.pushed_at ? new Date(a.pushed_at).getTime() : NaN;
@@ -226,6 +231,8 @@ async function fetchDeploys(kv?: KVNamespace): Promise<WorkshopData['deploys']> 
       ...(Number.isNaN(t) ? {} : { last_at: a.last_at }),
       count_30d: a.count_30d,
       repo_count: a.repo_count,
+      ...(typeof a.signed_30d === 'number' && typeof a.signed_sites === 'number'
+        ? { signed_30d: a.signed_30d, signed_sites: a.signed_sites } : {}),
       source: fresh ? 'live' : 'cached',
     };
   } catch {

@@ -182,20 +182,27 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
         <a class="wall-mod-source" href="https://github.com/Preston2012" target="_blank" rel="noopener">github ↗</a>
         <span class="wall-mod-badge" data-mod-source={deploys.source}>{deploys.source}</span>
       </header>
-      <p class="wall-cap">How often I push changes to the sites and apps I run. A number that keeps moving means the shop is working.</p>
+      <p class="wall-cap">The agent team pushes the work. Nothing reaches a live site until I sign it off on a preview.</p>
       <div class="wall-mod-body">
         <div class="wall-stat-big">
           <span class="wall-stat-num" data-deploys-last>{'\u00b7'}</span>
           <span class="wall-stat-label">since last push</span>
         </div>
-        <div class="wall-stat-grid">
-          <div class="wall-stat-cell">
-            <span class="wall-stat-cell-num" data-deploys-30d>{deploys.count_30d}</span>
-            <span class="wall-stat-cell-label">commits · 30d</span>
+        {/* S453 (Preston): me beside the agent team. Me is the deploys that
+            went live through my preview sign-off; the team is every push. The
+            old label said commits, but the number has always been pushes. */}
+        <div class="wall-stat-grid wall-stat-split">
+          <div class="wall-stat-cell wall-who-me">
+            <span class="wall-who">Me</span>
+            <span class="wall-stat-cell-num" data-deploys-signed>{typeof deploys.signed_30d === 'number' ? deploys.signed_30d : '\u00b7'}</span>
+            <span class="wall-stat-cell-label">deploys I signed off · 30d</span>
+            <span class="wall-who-sub"><b data-deploys-signed-sites>{typeof deploys.signed_sites === 'number' ? deploys.signed_sites : '\u00b7'}</b> sites</span>
           </div>
-          <div class="wall-stat-cell">
-            <span class="wall-stat-cell-num" data-deploys-repos>{deploys.repo_count}</span>
-            <span class="wall-stat-cell-label">repos active</span>
+          <div class="wall-stat-cell wall-who-team">
+            <span class="wall-who">Agent team</span>
+            <span class="wall-stat-cell-num" data-deploys-30d>{Number(deploys.count_30d).toLocaleString('en-US')}</span>
+            <span class="wall-stat-cell-label">pushes · 30d</span>
+            <span class="wall-who-sub"><b data-deploys-repos>{deploys.repo_count}</b> repos</span>
           </div>
         </div>
       </div>
@@ -421,8 +428,10 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
 
             if (d.deploys) {
               setText('[data-deploys-last]', d.deploys.last);
-              setText('[data-deploys-30d]', d.deploys.count_30d);
+              setText('[data-deploys-30d]', Number(d.deploys.count_30d).toLocaleString('en-US'));
               setText('[data-deploys-repos]', d.deploys.repo_count);
+              if (typeof d.deploys.signed_30d === 'number') setText('[data-deploys-signed]', d.deploys.signed_30d);
+              if (typeof d.deploys.signed_sites === 'number') setText('[data-deploys-signed-sites]', d.deploys.signed_sites);
             }
             if (d.lighthouse) {
               var lh = d.lighthouse;
@@ -890,6 +899,15 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     flex-direction: column;
     gap: 2px;
   }
+  /* S453: me beside the agent team. */
+  .wall-who {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--color-ash-300); margin-bottom: 4px;
+  }
+  .wall-who-me .wall-who { color: var(--color-wc-green-bright); }
+  .wall-who-sub { font-size: 12.5px; color: var(--color-ash-300); margin-top: 2px; }
+  .wall-who-sub b { color: var(--color-ash-100); font-weight: 600; font-feature-settings: 'tnum'; }
+  .wall-stat-split .wall-who-team { border-left: 1px dashed var(--copper-hairline); padding-left: 12px; }
   .wall-stat-cell-num {
     font-family: var(--font-mono);
     font-size: 18px;
