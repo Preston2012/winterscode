@@ -187,6 +187,48 @@ const isPreviewDeploy = !!cfBranch && cfBranch !== prodBranch;
   <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema())} />
   <script type="application/ld+json" set:html={JSON.stringify(websiteSchema())} />
 
+  <!-- S453 page hand-off: pair the nav word that was followed with the new
+       page's locator, for this one swap only. pageswap runs on the old page
+       just before its snapshot; pagereveal on the new page before its first
+       paint, so this listener has to be in the head. Browsers without view
+       transitions never fire either event with a transition, so nothing runs. -->
+  <script is:inline>
+    (function () {
+      var KEY = 'wc-vt-locator';
+      function norm(p) { return (p.replace(/\.html$/, '').replace(/\/$/, '') || '/'); }
+      window.addEventListener('pageswap', function (e) {
+        try {
+          if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+          var dest = new URL(e.activation.entry.url);
+          if (dest.origin !== location.origin) return;
+          var path = norm(dest.pathname), el = null;
+          var plate = document.querySelector('.menu-panel.open');
+          if (plate) {
+            var line = plate.querySelector('.menu-line[href="' + path + '"] .line-label');
+            if (line) el = line;
+          } else {
+            var a = document.querySelector('.topnav-links a[href="' + path + '"]');
+            if (a && a.offsetParent) el = a.querySelector('.nav-word') || a;
+          }
+          if (!el) { sessionStorage.removeItem(KEY); return; }
+          el.style.viewTransitionName = 'wc-locator';
+          sessionStorage.setItem(KEY, path);
+        } catch (_) {}
+      });
+      window.addEventListener('pagereveal', function (e) {
+        try {
+          var want = sessionStorage.getItem(KEY);
+          sessionStorage.removeItem(KEY);
+          if (!e.viewTransition || want !== norm(location.pathname)) return;
+          var t = document.querySelector('.ph-eyebrow .text');
+          if (!t) return;
+          t.style.viewTransitionName = 'wc-locator';
+          e.viewTransition.finished.finally(function () { t.style.viewTransitionName = ''; });
+        } catch (_) {}
+      });
+    })();
+  </script>
+
   <!-- Slot for per-page <head> additions (extra schemas, page-scoped styles) -->
   <slot name="head" />
 </head>
