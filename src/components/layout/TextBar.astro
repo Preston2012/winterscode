@@ -20,7 +20,7 @@ import { smsHref, telHref } from '../../lib/text-cta';
 const sms = smsHref(Astro.url.pathname);
 ---
 
-<div class="textbar is-hidden" data-textbar inert>
+<div class="textbar is-hidden" data-textbar inert style="view-transition-name: wc-textbar">
   <a href={sms} class="textbar-text">Text Preston</a>
   <a href={telHref} class="textbar-call">Call</a>
 </div>

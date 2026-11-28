@@ -605,6 +605,35 @@ a:hover > .wc-arrow--down, a:focus-visible > .wc-arrow--down { transform: transl
   .wc-btn, .wc-arrow { transition: none; }
 }
 
+/* S453 page hand-off. Moving between pages is one motion, not a blank and a
+   repaint: the old page lifts away, the new one rises in, the header and the
+   thumb bar stay put, and the nav word you picked (menu line or header link)
+   flies to the new page's locator. Cross-document view transitions; a browser
+   without them changes page as it always has, and so does reduced motion. The
+   names that pair the nav word with the locator are set at the swap by
+   BaseLayout's head script, only for the link that was followed. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: wc-vt-out 150ms cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: wc-vt-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 130ms both; }
+  ::view-transition-group(wc-locator) { animation-duration: 620ms; animation-timing-function: cubic-bezier(0.3, 1.05, 0.3, 1); }
+  ::view-transition-old(wc-locator) { animation: wc-vt-fade-out 260ms ease-in both; }
+  ::view-transition-new(wc-locator) { animation: wc-vt-fade-in 360ms ease-out 200ms both; }
+  /* The word glows copper in flight, so the eye follows it down. */
+  ::view-transition-image-pair(wc-locator) { animation: wc-vt-glow 620ms ease-in-out both; }
+  ::view-transition-group(wc-header), ::view-transition-group(wc-textbar) { animation-duration: 0s; }
+  ::view-transition-old(wc-header), ::view-transition-old(wc-textbar) { animation: none; opacity: 0; }
+  ::view-transition-new(wc-header), ::view-transition-new(wc-textbar) { animation: none; }
+}
+@keyframes wc-vt-out { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes wc-vt-in { from { opacity: 0; transform: translateY(22px); } }
+@keyframes wc-vt-fade-out { to { opacity: 0; } }
+@keyframes wc-vt-fade-in { from { opacity: 0; } }
+@keyframes wc-vt-glow {
+  0%, 100% { filter: none; }
+  45% { filter: drop-shadow(0 0 6px rgba(224, 150, 101, 0.95)) drop-shadow(0 0 16px rgba(224, 150, 101, 0.55)) brightness(1.35); }
+}
+
 /* Rivet bullets: the list marker for every list a page shows. */
 .wc-bullets { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .wc-bullets > li { display: flex; align-items: flex-start; gap: 10px; font-size: 15.5px; line-height: 1.5; }
