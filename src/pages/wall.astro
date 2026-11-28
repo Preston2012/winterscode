@@ -195,14 +195,14 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
           <div class="wall-stat-cell wall-who-me">
             <span class="wall-who">Me</span>
             <span class="wall-stat-cell-num" data-deploys-signed>{typeof deploys.signed_30d === 'number' ? deploys.signed_30d : '\u00b7'}</span>
-            <span class="wall-stat-cell-label">deploys I signed off · 30d</span>
-            <span class="wall-who-sub"><b data-deploys-signed-sites>{typeof deploys.signed_sites === 'number' ? deploys.signed_sites : '\u00b7'}</b> sites</span>
+            <span class="wall-stat-cell-label">signed off · 30d</span>
+            <span class="wall-who-sub">deploys to <b data-deploys-signed-sites>{typeof deploys.signed_sites === 'number' ? deploys.signed_sites : '\u00b7'}</b> sites</span>
           </div>
           <div class="wall-stat-cell wall-who-team">
             <span class="wall-who">Agent team</span>
             <span class="wall-stat-cell-num" data-deploys-30d>{Number(deploys.count_30d).toLocaleString('en-US')}</span>
             <span class="wall-stat-cell-label">pushes · 30d</span>
-            <span class="wall-who-sub"><b data-deploys-repos>{deploys.repo_count}</b> repos</span>
+            <span class="wall-who-sub">across <b data-deploys-repos>{deploys.repo_count}</b> repos</span>
           </div>
         </div>
       </div>
