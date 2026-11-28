@@ -64,6 +64,20 @@ try {
 
 // Safe extractors with sensible fallbacks
 const deploys = initialData?.deploys ?? { last: '.', count_30d: 0, repo_count: 0, source: 'fallback' };
+// S453 round 2: Me is every sign-off on the record. Site deploys (ship ledger),
+// pull requests merged by hand, app builds signed off. A record that started
+// inside the 30 days carries its start day, and the label drops "30d".
+const dAny = deploys as Record<string, unknown>;
+const isNum = (v: unknown): v is number => typeof v === 'number';
+const shortDay = (iso: unknown) =>
+  typeof iso === 'string'
+    ? 'since ' + new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' })
+    : '';
+const meTotal = isNum(dAny.signed_30d)
+  ? dAny.signed_30d + (isNum(dAny.merges_hand) ? dAny.merges_hand : 0) + (isNum(dAny.apps_signed) ? dAny.apps_signed : 0)
+  : null;
+const noun = (n: unknown, one: string, many: string) => (n === 1 ? one : many);
+const mePartial = (isNum(dAny.merges_hand) && typeof dAny.merges_since === 'string') || (isNum(dAny.apps_signed) && typeof dAny.apps_since === 'string');
 const lighthouse = initialData?.lighthouse ?? { measured: '.', source: 'fallback' };
 const security = initialData?.security ?? { grade: '.', score: 0, headers_ok: [], sites: {}, source: 'fallback' };
 const engine = initialData?.engine ?? { memories: 0, added_last_7d: 0, uptime_30d_pct: 0, source: 'fallback' };
@@ -188,15 +202,18 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
           <span class="wall-stat-num" data-deploys-last>{'\u00b7'}</span>
           <span class="wall-stat-label">since last push</span>
         </div>
-        {/* S453 (Preston): me beside the agent team. Me is the deploys that
-            went live through my preview sign-off; the team is every push. The
-            old label said commits, but the number has always been pushes. */}
+        {/* S453 (Preston): me beside the agent team. Me is every sign-off on
+            the record: deploys that went live through my preview sign-off,
+            pull requests I merged by hand, app builds I signed off. The team is
+            every push. The old label said commits, but it always counted pushes. */}
         <div class="wall-stat-grid wall-stat-split">
           <div class="wall-stat-cell wall-who-me">
             <span class="wall-who">Me</span>
-            <span class="wall-stat-cell-num" data-deploys-signed>{typeof deploys.signed_30d === 'number' ? deploys.signed_30d : '\u00b7'}</span>
-            <span class="wall-stat-cell-label">signed off · 30d</span>
-            <span class="wall-who-sub">deploys to <b data-deploys-signed-sites>{typeof deploys.signed_sites === 'number' ? deploys.signed_sites : '\u00b7'}</b> sites</span>
+            <span class="wall-stat-cell-num" data-me-total>{meTotal ?? '\u00b7'}</span>
+            <span class="wall-stat-cell-label" data-me-label>{mePartial ? 'signed off' : 'signed off · 30d'}</span>
+            <span class="wall-who-sub"><b data-deploys-signed>{isNum(dAny.signed_30d) ? dAny.signed_30d : '\u00b7'}</b> <span data-deploys-signed-noun>{noun(dAny.signed_30d, 'site deploy', 'site deploys')}</span> <i class="wall-who-since">to <span data-deploys-signed-sites>{isNum(dAny.signed_sites) ? dAny.signed_sites : '\u00b7'}</span> <span data-deploys-sites-noun>{noun(dAny.signed_sites, 'site', 'sites')}</span></i></span>
+            <span class="wall-who-sub" data-me-merges-row hidden={!isNum(dAny.merges_hand)}><b data-me-merges>{isNum(dAny.merges_hand) ? dAny.merges_hand : ''}</b> <span data-me-merges-noun>{noun(dAny.merges_hand, 'merge by hand', 'merges by hand')}</span> <i class="wall-who-since" data-me-merges-since>{shortDay(dAny.merges_since)}</i></span>
+            <span class="wall-who-sub" data-me-apps-row hidden={!isNum(dAny.apps_signed)}><b data-me-apps>{isNum(dAny.apps_signed) ? dAny.apps_signed : ''}</b> <span data-me-apps-noun>{noun(dAny.apps_signed, 'app build', 'app builds')}</span> <i class="wall-who-since" data-me-apps-since>{shortDay(dAny.apps_since)}</i></span>
           </div>
           <div class="wall-stat-cell wall-who-team">
             <span class="wall-who">Agent team</span>
@@ -396,6 +413,40 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
       var lastFetch = 0;
       var minIntervalMs = 25000;
 
+      // S453 round 2: Me is every sign-off on the record; see the frontmatter.
+      function shortDay(iso) {
+        if (typeof iso !== 'string') return '';
+        var t = new Date(iso);
+        if (isNaN(t.getTime())) return '';
+        return 'since ' + t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' });
+      }
+      function noun(n, one, many) { return n === 1 ? one : many; }
+      function renderMe(dep) {
+        var num = function (v) { return typeof v === 'number' && isFinite(v); };
+        if (!num(dep.signed_30d)) return;
+        setText('[data-deploys-signed]', dep.signed_30d);
+        setText('[data-deploys-signed-noun]', noun(dep.signed_30d, 'site deploy', 'site deploys'));
+        if (num(dep.signed_sites)) {
+          setText('[data-deploys-signed-sites]', dep.signed_sites);
+          setText('[data-deploys-sites-noun]', noun(dep.signed_sites, 'site', 'sites'));
+        }
+        var total = dep.signed_30d, partial = false;
+        var nouns = { merges: ['merge by hand', 'merges by hand'], apps: ['app build', 'app builds'] };
+        [['merges', dep.merges_hand, dep.merges_since], ['apps', dep.apps_signed, dep.apps_since]].forEach(function (r) {
+          var row = document.querySelector('[data-me-' + r[0] + '-row]');
+          if (!row) return;
+          if (!num(r[1])) { row.hidden = true; return; }
+          total += r[1];
+          if (typeof r[2] === 'string') partial = true;
+          setText('[data-me-' + r[0] + ']', r[1]);
+          setText('[data-me-' + r[0] + '-noun]', noun(r[1], nouns[r[0]][0], nouns[r[0]][1]));
+          var since = document.querySelector('[data-me-' + r[0] + '-since]');
+          if (since) since.textContent = shortDay(r[2]);
+          row.hidden = false;
+        });
+        setText('[data-me-total]', total);
+        setText('[data-me-label]', partial ? 'signed off' : 'signed off · 30d');
+      }
       function setText(sel, text) {
         var el = document.querySelector(sel);
         if (el && text !== undefined && text !== null) el.textContent = text;
@@ -430,8 +481,7 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
               setText('[data-deploys-last]', d.deploys.last);
               setText('[data-deploys-30d]', Number(d.deploys.count_30d).toLocaleString('en-US'));
               setText('[data-deploys-repos]', d.deploys.repo_count);
-              if (typeof d.deploys.signed_30d === 'number') setText('[data-deploys-signed]', d.deploys.signed_30d);
-              if (typeof d.deploys.signed_sites === 'number') setText('[data-deploys-signed-sites]', d.deploys.signed_sites);
+              renderMe(d.deploys);
             }
             if (d.lighthouse) {
               var lh = d.lighthouse;
@@ -907,6 +957,9 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
   .wall-who-me .wall-who { color: var(--color-wc-green-bright); }
   .wall-who-sub { font-size: 12.5px; color: var(--color-ash-300); margin-top: 2px; }
   .wall-who-sub b { color: var(--color-ash-100); font-weight: 600; font-feature-settings: 'tnum'; }
+  .wall-who-sub[hidden] { display: none; }
+  .wall-who-since { display: block; font-style: normal; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--color-ash-400); }
+  .wall-who-since:empty { display: none; }
   .wall-stat-split .wall-who-team { border-left: 1px dashed var(--copper-hairline); padding-left: 12px; }
   .wall-stat-cell-num {
     font-family: var(--font-mono);
