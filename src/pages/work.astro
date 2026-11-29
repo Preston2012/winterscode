@@ -124,10 +124,12 @@ const workLd = {
     h1="Sites and apps I've built."
     sub="Live sites for working coast businesses. Every score is read live, so you can check it yourself."
     sub2="I design and I build, end to end."
+    intro
   />
 
   <Tabs
     label="The work"
+    motion
     cols={3}
     tabs={[
       { id: 'sites', label: 'Sites', sub: `${sites.length} live, scored`, icon: 'web' },
@@ -139,9 +141,9 @@ const workLd = {
       <ul class="wk-list" role="list">
         {sites.map((p, i) => (
           <>
-          {i === familyStart && <li class="wk-group" role="listitem">Built for family</li>}
+          {i === familyStart && <li class="wk-group" role="listitem" data-inview="0.6">Built for family</li>}
           <li role="listitem">
-            <article class="wk-card wk-card--art" id={p.slug} data-chip-site={p.slug}>
+            <article class="wk-card wk-card--art" id={p.slug} data-chip-site={p.slug} data-inview="0.2" data-late="1300">
               {p.image && (
                 <a class="wk-art" href={p.caseStudy ?? visitOf(p)?.href} target={p.caseStudy ? undefined : '_blank'} rel={p.caseStudy ? undefined : 'noopener'} tabindex="-1" aria-hidden="true">
                   <CardArt slug={p.slug} image={p.image} decorative sizes="(min-width: 740px) 45vw, 90vw" />
@@ -189,7 +191,7 @@ const workLd = {
       <ul class="wk-list" role="list">
         {stain.map((p) => (
           <li role="listitem">
-            <article class="wk-card wk-card--img" id={p.slug}>
+            <article class="wk-card wk-card--img" id={p.slug} data-inview="0.2" data-late="1300">
               {p.image && <a class="wk-img" href={p.caseStudy ?? visitOf(p)?.href} tabindex="-1" aria-hidden="true"><img src={p.image.srcSmall ?? p.image.src} alt="" width={p.image.width} height={p.image.height} loading="lazy" decoding="async" /></a>}
               <div class="wk-top">
                 <h3 class="wk-name"><a href={p.caseStudy ?? visitOf(p)?.href}>{p.name}</a></h3>
@@ -211,7 +213,7 @@ const workLd = {
           <ul class="wk-list wk-list--tight" role="list">
             {moreApps.map((p) => (
               <li role="listitem">
-                <article class="wk-card" id={p.slug}>
+                <article class="wk-card" id={p.slug} data-inview="0.2">
                   <div class="wk-top">
                     <h3 class="wk-name">{p.slug === 'demiurge-mykonos' ? p.name : <a href={visitOf(p)?.href} target="_blank" rel="noopener">{p.name}</a>}</h3>
                   </div>
@@ -244,7 +246,7 @@ const workLd = {
       {brand.map((p) => (
         <article class="wk-brand">
           {p.image && (
-            <a class="wk-brand-img" href={visitOf(p)?.href}>
+            <a class="wk-brand-img" href={visitOf(p)?.href} data-inview="0.35">
               <picture>
                 {p.image.srcSmall && <source type="image/webp" srcset={`${p.image.srcXSmall ? p.image.srcXSmall + ' 480w, ' : ''}${p.image.srcSmall} 800w, ${p.image.src} 1200w`} sizes="(min-width: 1024px) 50vw, 100vw" />}
                 <img src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} loading="lazy" decoding="async" />
@@ -267,6 +269,50 @@ const workLd = {
 </BaseLayout>
 
 <script>
+  import '../lib/in-view';
+  // S453: the page arrives in reading order. Something already on screen when
+  // the page opens waits its turn: the tabs after the hero, the first cards
+  // after the tabs (data-late, milliseconds after the page started). A card
+  // counts its live phone score up from zero as its lamp lights.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  // A card already on screen when the page opens is part of the first paint
+  // (the page's largest image is its art): it never fades or moves, it only
+  // welds, lights and counts.
+  document.querySelectorAll<HTMLElement>('.wk-card[data-inview]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) el.dataset.onfirst = '';
+  });
+  // The clock every late piece waits on is the hero's own: the moment its
+  // animation started, not navigation start, so a slow load keeps the order.
+  const heroAnim = document.querySelector('.ph-intro .ph-sub')?.getAnimations?.()[0];
+  const heroAt = () => (typeof heroAnim?.startTime === 'number' ? heroAnim.startTime : performance.now());
+  function countScore(el: HTMLElement) {
+    const base = Number(el.textContent);
+    if (!Number.isFinite(base) || base <= 0) return;
+    el.dataset.live = el.dataset.live ?? String(base);
+    el.dataset.counting = '1';
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / 800);
+      const to = Number(el.dataset.live);
+      el.textContent = String(Math.round(to * ease(t)));
+      if (t < 1) requestAnimationFrame(step);
+      else { delete el.dataset.counting; el.textContent = String(to); }
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  }
+  document.querySelectorAll<HTMLElement>('[data-late], .wk-card[data-inview]').forEach((el) => {
+    el.addEventListener('wc:in', () => {
+      if (el.classList.contains('is-instant')) return;
+      const late = Math.max(0, heroAt() + Number(el.dataset.late || 0) - performance.now());
+      el.style.setProperty('--late', `${Math.round(late)}ms`);
+      const perf = el.querySelector<HTMLElement>('[data-chip-perf]');
+      if (perf && !still) setTimeout(() => countScore(perf), late + 420);
+    });
+  });
+
   // Live scores: each site card's phone score and security grade, read from
   // the same /api/workshop feed the Wall uses. The dated last reads print
   // first, so a failed fetch leaves true numbers, never "measuring".
@@ -297,7 +343,11 @@ const workLd = {
         const sec = data.security?.sites?.[MAP[slug]];
         const perf = card.querySelector('[data-chip-perf]');
         const grade = card.querySelector('[data-chip-grade]');
-        if (perf && Array.isArray(lh) && typeof lh[0] === 'number') perf.textContent = String(lh[0]);
+        // A score mid-count takes the live number as its new end point.
+        if (perf && Array.isArray(lh) && typeof lh[0] === 'number') {
+          (perf as HTMLElement).dataset.live = String(lh[0]);
+          if (!(perf as HTMLElement).dataset.counting) perf.textContent = String(lh[0]);
+        }
         // The details row reads the same live numbers and says when they were
         // measured, the way the Wall does, so the two pages never disagree.
         const nums = card.querySelector('[data-lh-nums]');
@@ -367,6 +417,88 @@ const workLd = {
   .wk-brand { display: grid; gap: 16px; }
   .wk-brand-img { display: block; border-radius: var(--wc-r); overflow: hidden; border: 1px solid var(--wc-line); }
   .wk-brand-img img { display: block; width: 100%; height: auto; }
+
+  /* S453 motion. Each card bolts onto the wall: it rises into place, a copper
+     weld runs along its top edge, its tag stamps, the client's line writes
+     itself in, its lamp lights and the live phone score counts up, then the
+     security grade stamps. Armed only by lib/in-view; a card the reader landed
+     on, or tabbed into, shows finished. */
+  .wk-card { position: relative; }
+  .wk-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 2;
+    background: linear-gradient(90deg, transparent, var(--color-copper-bright) 20%, #ffe2c8 50%, var(--color-copper-bright) 80%, transparent);
+    box-shadow: 0 0 10px rgba(224, 150, 101, 0.8);
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .wk-card[data-armed]:not(.is-in):not([data-onfirst]) { opacity: 0; }
+  /* A card the keyboard reached shows finished: a focus ring belongs on
+     something fully there (the S453 home audit rule). */
+  .wk-card:has(:focus-visible) { animation: none !important; opacity: 1 !important; }
+  .wk-card:has(:focus-visible) :is(.wk-tag, .wk-quote, .wk-lamp, [data-chip-grade]) { animation: none !important; }
+  .wk-group::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--color-copper), transparent); transform-origin: left; }
+  .wk-group[data-armed]:not(.is-in)::after { transform: scaleX(0); }
+  .wk-brand-img { position: relative; }
+  .wk-brand-img::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 18%;
+    background: linear-gradient(180deg, transparent, rgba(224, 150, 101, 0.22), transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wk-card.is-in:not(.is-instant):not([data-onfirst]) { animation: wk-bolt 640ms cubic-bezier(0.2, 1.15, 0.35, 1) var(--late, 0ms) both; }
+    .wk-card.is-in:not(.is-instant)::before { animation: wk-weld 760ms ease-out calc(var(--late, 0ms) + 160ms) both; }
+    .wk-card.is-in:not(.is-instant):not([data-onfirst]) .wk-tag { animation: wk-stamp 420ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--late, 0ms) + 260ms) both; }
+    .wk-card.is-in:not(.is-instant):not([data-onfirst]) .wk-quote { animation: wk-write 760ms cubic-bezier(0.45, 0, 0.3, 1) calc(var(--late, 0ms) + 320ms) both; }
+    .wk-card.is-in:not(.is-instant) .wk-lamp { animation: wk-lamp 760ms ease-out calc(var(--late, 0ms) + 420ms) both; }
+    .wk-card.is-in:not(.is-instant):not([data-onfirst]) [data-chip-grade] { display: inline-block; animation: wk-stamp 420ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--late, 0ms) + 860ms) both; }
+    .wk-group.is-in:not(.is-instant)::after { animation: wk-group 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+    .wk-brand-img.is-in:not(.is-instant) img { animation: wk-develop 1000ms ease-out both; }
+    .wk-brand-img.is-in:not(.is-instant)::after { animation: wk-scan 1000ms ease-in-out both; }
+  }
+  @keyframes wk-bolt {
+    0% { opacity: 0; transform: translateY(46px); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes wk-weld {
+    0% { opacity: 1; transform: scaleX(0); }
+    65% { opacity: 1; transform: scaleX(1); }
+    100% { opacity: 0; transform: scaleX(1); }
+  }
+  @keyframes wk-stamp {
+    0% { opacity: 0; transform: scale(1.8) rotate(-4deg); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes wk-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2% 0 0); } }
+  @keyframes wk-lamp {
+    0% { background: #2a3337; box-shadow: none; }
+    35% { background: #d4fff0; box-shadow: 0 0 0 5px rgba(77, 216, 168, 0.3), 0 0 18px rgba(95, 232, 181, 0.95); }
+    100% { background: var(--color-wc-green-bright); box-shadow: 0 0 0 3px rgba(77, 216, 168, 0.16); }
+  }
+  @keyframes wk-group { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes wk-develop {
+    0% { filter: grayscale(1) brightness(0.55) contrast(0.8) blur(3px); }
+    60% { filter: grayscale(0.3) brightness(0.9) blur(0); }
+    100% { filter: none; }
+  }
+  @keyframes wk-scan {
+    0% { opacity: 1; transform: translateY(-20%); }
+    100% { opacity: 0; transform: translateY(560%); }
+  }
 
   @media (min-width: 740px) {
     .wk-list { grid-template-columns: 1fr 1fr; gap: 12px; }

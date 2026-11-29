@@ -48,9 +48,14 @@ interface Props {
    *  image, so it is content and needs describing. Pass this only for showcase
    *  heroes; the wash case is unchanged. */
   bgAlt?: string;
+  /** S453: the page's arrival. Off by default; each core page opts in as its
+   *  turn comes. The eyebrow dot sets, the copper phrase forges, a weld runs
+   *  under the headline, the lines under it rise. The H1 itself never fades
+   *  or moves: it is the page's largest paint. */
+  intro?: boolean;
 }
 
-const { eyebrow, h1, sub, sub2, sub3, showStamp = false, bgImage, bgOpacity = 0.3, bgPosition = 'center', lcp = false, showcase = false, textPos = 'bottom', bgAlt = '' } = Astro.props;
+const { eyebrow, h1, sub, sub2, sub3, showStamp = false, bgImage, bgOpacity = 0.3, bgPosition = 'center', lcp = false, showcase = false, textPos = 'bottom', bgAlt = '', intro = false } = Astro.props;
 
 // Described only when the photo is actually shown at full size AND a caption
 // was written for it. Anything else stays decorative, which is the honest
@@ -70,7 +75,7 @@ const h1Lead = cut > 0 ? h1.slice(0, cut) : h1;
 const h1Cu = cut > 0 ? cu : '';
 ---
 
-<section class:list={['page-hero', { showcase: showcase && bgImage, 'showcase-top': showcase && bgImage && textPos === 'top', 'showcase-split': showcase && bgImage && textPos === 'split' }]} aria-labelledby="page-hero-h1">
+<section class:list={['page-hero', { 'ph-intro': intro, showcase: showcase && bgImage, 'showcase-top': showcase && bgImage && textPos === 'top', 'showcase-split': showcase && bgImage && textPos === 'split' }]} aria-labelledby="page-hero-h1">
   {bgImage && (
     <div class="ph-wash" aria-hidden={described ? undefined : 'true'} style={`--ph-wash-opacity:${bgOpacity}; --ph-wash-pos:${bgPosition}`}>
       <img
@@ -286,6 +291,44 @@ const h1Cu = cut > 0 ? cu : '';
       linear-gradient(to bottom, rgba(8, 11, 10, 0.95) 0%, rgba(8, 11, 10, 0.66) 20%, rgba(8, 11, 10, 0.14) 40%, rgba(8, 11, 10, 0.14) 60%, rgba(8, 11, 10, 0.66) 82%, rgba(8, 11, 10, 0.95) 100%),
       linear-gradient(to right, rgba(8, 11, 10, 0.4), rgba(8, 11, 10, 0) 65%);
   }
+
+  /* S453: the arrival (intro). One clock: the dot sets at 80ms, the copper
+     phrase forges from 300, the weld runs under the headline from 520, the
+     lines under it rise from 700. Done by 1.15s. */
+  .ph-intro .ph-text::after {
+    content: "";
+    display: block;
+    height: 2px;
+    width: min(62%, 30rem);
+    margin-top: 18px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, var(--color-copper-bright), var(--color-wc-green) 75%, transparent);
+    opacity: 0.38;
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ph-intro .ph-eyebrow .wc-dot { animation: ph-dot 520ms cubic-bezier(0.3, 1.6, 0.5, 1) 80ms both; }
+    .ph-intro .wc-cu { animation: ph-forge 1000ms ease-out 300ms both; }
+    .ph-intro .ph-text::after { animation: ph-weld 620ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both; }
+    .ph-intro .ph-sub { animation: ph-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both; }
+    .ph-intro .ph-sub2 { animation-delay: 800ms; }
+  }
+  @keyframes ph-dot {
+    0% { transform: scale(0); }
+    60% { transform: scale(2.2); box-shadow: 0 0 0 3px rgba(211, 130, 60, 0.14), 0 0 16px 4px rgba(246, 165, 100, 0.6); }
+    100% { transform: none; }
+  }
+  @keyframes ph-forge {
+    0% { filter: brightness(1) saturate(1); }
+    30% { filter: brightness(1.8) saturate(1.45) drop-shadow(0 0 18px rgba(247, 165, 100, 0.6)); }
+    100% { filter: brightness(1) saturate(1); }
+  }
+  @keyframes ph-weld {
+    0% { transform: scaleX(0); opacity: 1; filter: brightness(2) drop-shadow(0 0 6px rgba(247, 165, 100, 0.9)); }
+    70% { transform: scaleX(1); opacity: 1; filter: brightness(1.4); }
+    100% { transform: scaleX(1); opacity: 0.38; filter: none; }
+  }
+  @keyframes ph-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
   /* S339 round 3 overrides: brighter, bigger, the house eyebrow, the
      annealed closing phrase. sub3 no longer renders (one tagline too many). */
