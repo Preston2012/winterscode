@@ -90,4 +90,8 @@ export function whenFullyInView(els: Iterable<Element>, hooks: Hooks): void {
   addEventListener('resize', schedule, { passive: true });
   // A sideways swipe in a card row scrolls that row, not the page.
   document.addEventListener('scroll', schedule, { passive: true, capture: true });
+  // S453 (Work): a card whose own entrance is time-based settles with no
+  // scroll after it. The check runs again when any entrance ends, or art in a
+  // card the reader is already looking at would wait for the next scroll.
+  document.addEventListener('animationend', schedule, { passive: true, capture: true });
 }

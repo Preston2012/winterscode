@@ -52,6 +52,27 @@ import HomeClose from '../components/home/HomeClose.astro';
   // S453: the once-on-arrival half of Home's motion (counts, the close).
   // The scroll-driven half is CSS in each section.
   import '../lib/in-view';
+  // S453 hotfix (iPhone): the hero's exit is two states, never a scrub. It
+  // leaves once the hero is mostly scrolled away and comes back when the
+  // reader returns to the top, as one short transition each way.
+  const hero = document.querySelector<HTMLElement>('.hh');
+  if (hero && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let first = true;
+    new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        // Opened below the hero (a link to a section, a reload, the back
+        // button): the hero is already gone, so it is gone finished, with no
+        // intro still playing and no exit sliding, and it comes back whole.
+        if (first && !e.isIntersecting) {
+          hero.classList.add('hh-skip', 'hh-jump');
+          requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.remove('hh-jump')));
+        }
+        first = false;
+        if (e.intersectionRatio < 0.35) hero.classList.add('hh-out');
+        else if (e.intersectionRatio > 0.6) hero.classList.remove('hh-out');
+      }
+    }, { threshold: [0, 0.2, 0.35, 0.45, 0.6, 0.75, 1] }).observe(hero);
+  }
 </script>
 
 <style is:global>
@@ -69,29 +90,22 @@ import HomeClose from '../components/home/HomeClose.astro';
      H1 is the LCP element and never moves; the close has its own entrance.
      Finished before the headline reaches the upper two thirds of the
      visible band, so it never sits half revealed where it is read. */
+  /* S453 hotfix (iPhone): played once on arrival, never scrubbed by the
+     scroll, so a headline can never sit half revealed. */
+  .home .hh.hh-skip, .home .hh.hh-skip * { animation: none !important; }
+  .home .hh.hh-jump, .home .hh.hh-jump * { transition: none !important; }
+  .home .wc-eyebrow[data-armed]:not(.is-in) { opacity: 0; }
+  /* Hidden by opacity, not by its clip: Chromium's observer counts a target's
+     own clip-path, so a headline clipped shut would never arrive. */
+  .home .wc-h2[data-armed]:not(.is-in) { opacity: 0; }
+  .home .wc-h2[data-armed]:not(.is-in) .wc-soft { opacity: 0; }
+  .wc-arm .home :is(.wc-eyebrow, .wc-h2)[data-inview]:not([data-armed]):not(.is-in) { opacity: 0; animation: home-failsafe 1ms linear 3s forwards; }
+  @keyframes home-failsafe { to { opacity: 1; } }
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .home section:not(.hh):not(.hc) .wc-h2 {
-        animation: home-h2 linear both;
-        animation-timeline: view(block var(--vi));
-        animation-range: entry 0% cover 22%;
-      }
-      .home section:not(.hh):not(.hc) .wc-h2 .wc-soft {
-        animation: home-soft linear both;
-        animation-timeline: view(block var(--vi));
-        animation-range: entry 30% cover 26%;
-      }
-      .home section:not(.hh) .wc-eyebrow {
-        animation: home-brow linear both;
-        animation-timeline: view(block var(--vi));
-        animation-range: entry 0% entry 100%;
-      }
-      .home section:not(.hh) .wc-eyebrow .wc-dot {
-        animation: home-dot linear both;
-        animation-timeline: view(block var(--vi));
-        animation-range: entry 20% cover 14%;
-      }
-    }
+    .home .wc-h2.is-in:not(.is-instant) { animation: home-h2 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .home .wc-h2.is-in:not(.is-instant) .wc-soft { animation: home-soft 640ms ease-out 380ms both; }
+    .home .wc-eyebrow.is-in:not(.is-instant) { animation: home-brow 540ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .home .wc-eyebrow.is-in:not(.is-instant) .wc-dot { animation: home-dot 560ms cubic-bezier(0.3, 1.6, 0.5, 1) 140ms both; }
   }
   @keyframes home-h2 {
     from { clip-path: inset(0 -6% 100% -6%); transform: translateY(0.55em); }

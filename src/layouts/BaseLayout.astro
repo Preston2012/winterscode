@@ -193,6 +193,20 @@ const isPreviewDeploy = !!cfBranch && cfBranch !== prodBranch;
        paint, so this listener has to be in the head. Browsers without view
        transitions never fire either event with a transition, so nothing runs. -->
   <script is:inline>
+    // S453: arm the page's arrivals before first paint, so a piece that waits
+    // its turn is never shown, hidden, then played. Only for a reader who opened
+    // the page at its top (not a reload, a back, or a link to a section) and
+    // did not ask for less motion. CSS that hides on .wc-arm carries a 3 second
+    // fail-safe, so nothing stays hidden if the page script never runs.
+    (function () {
+      try {
+        var nav = performance.getEntriesByType('navigation')[0];
+        var landed = location.hash.length > 1 || (nav && (nav.type === 'reload' || nav.type === 'back_forward'));
+        if (!landed && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('wc-arm');
+        }
+      } catch (_) {}
+    })();
     (function () {
       var KEY = 'wc-vt-locator';
       function norm(p) { return (p.replace(/\.html$/, '').replace(/\/$/, '') || '/'); }
