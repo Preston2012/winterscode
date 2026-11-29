@@ -33,7 +33,7 @@
  */
 
 import { smsHref, telHref, phoneDisplay } from '../../lib/text-cta';
-import FacebookLink from '../ui/FacebookLink.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
 
 export interface Props {}
 
@@ -110,7 +110,7 @@ const sms = smsHref(Astro.url.pathname);
       <div class="menu-quiet-row">
         <a href={telHref} data-menu-link>or call {phoneDisplay}</a>
       </div>
-      <FacebookLink variant="menu" />
+      <SocialLinks variant="menu" />
       <p class="plate-mark" aria-hidden="true">Bandon &middot; Oregon</p>
     </div>
   </div>

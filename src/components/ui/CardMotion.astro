@@ -19,6 +19,13 @@
  *   pins        Grand Management: a ring goes out from the Park Avenue office
  *               and each town's pin answers in turn, nearest first, out to
  *               Prineville: one office reaching every community it manages.
+ *   tee         Professors Golf (S453): a ball is struck from the gold seal in
+ *               the corner square of his course grid, flies across it (larger
+ *               at the top of its flight, its shadow on the ground under it),
+ *               lands in the far square, and the pin pops up and rings.
+ *   roof        Sogn Contracting (S453): a light runs over the roofline of his
+ *               mark, the dormer windows come on warm and stay on, smoke curls
+ *               from both chimneys, a light crosses the green rule.
  *   cuisine     South Coast Cuisine (S453): steam rises off the fillet she is
  *               plating, gold sparkles set around VIP the way her page
  *               scatters them, and a gold-leaf sheen crosses VIP and Private
@@ -29,7 +36,7 @@
  * nothing at all under prefers-reduced-motion or without JavaScript: the
  * card is then exactly its art.
  */
-interface Props { kind: 'lighthouse' | 'flag' | 'lawn' | 'pins' | 'cuisine' }
+interface Props { kind: 'lighthouse' | 'flag' | 'lawn' | 'pins' | 'cuisine' | 'tee' | 'roof' }
 const { kind } = Astro.props;
 // Measured on the card art (bbtd-card.webp, taylor-card.webp), 1200x630.
 const LANTERN = { x: 574, y: 98 };
@@ -58,6 +65,22 @@ const SPARKS = [
   { x: 240, y: 214, s: 1, d: 0.2 }, { x: 492, y: 226, s: 0.8, d: 1.0 }, { x: 484, y: 306, s: 0.6, d: 1.9 },
   { x: 228, y: 300, s: 0.7, d: 2.6 }, { x: 420, y: 124, s: 0.55, d: 3.3 }, { x: 600, y: 352, s: 0.5, d: 0.6 },
 ];
+// golf-card.webp: grid lines at x 52 140 228 316 404 493, y 72 160 248 336 425;
+// the struck seal sits in the bottom-left square, the pin in the top-right one.
+const TEE = { x: 96, y: 380 };
+const CUP = { x: 448, y: 116 };
+// The ball's flight sampled at eleven moments; d is when the ball is there (s).
+const TRAIL = [
+  [140, 314, 0.91], [184, 254, 1.04], [227, 199, 1.17], [268, 151, 1.29], [306, 111, 1.42], [340, 79, 1.55],
+  [369, 55, 1.68], [395, 42, 1.81], [415, 42, 1.94], [431, 54, 2.06], [442, 79, 2.19],
+];
+// sogn-card.webp: the roof's eaves and ridge, the dormer windows, the chimney
+// tops, the green rule under LLC.
+const EAVE_L = { x: 380, y: 200 };
+const RIDGE = { x: 606, y: 78 };
+const EAVE_R = { x: 834, y: 200 };
+const WINDOWS = [{ x: 455, y: 145 }, { x: 727, y: 145 }];
+const CHIMNEYS = [{ x: 433, y: 122 }, { x: 781, y: 122 }];
 const STAR = 'M0 -12 C1.6 -2.2 2.2 -1.6 12 0 C2.2 1.6 1.6 2.2 0 12 C-1.6 2.2 -2.2 1.6 -12 0 C-2.2 -1.6 -1.6 -2.2 0 -12Z';
 ---
 {kind === 'lighthouse' && (
@@ -168,6 +191,79 @@ const STAR = 'M0 -12 C1.6 -2.2 2.2 -1.6 12 0 C2.2 1.6 1.6 2.2 0 12 C-1.6 2.2 -2.
         <path class="cm-spark" d={STAR} fill="#F3D9A4" style={`--d:${sp.d}s`} />
       </g>
     ))}
+  </svg>
+)}
+
+{kind === 'tee' && (
+  <svg class="cm cm-tee" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-card-motion style={`--fx:${CUP.x - TEE.x}px;--fy:${CUP.y - TEE.y}px`}>
+    <defs>
+      <radialGradient id="cm-ball">
+        <stop offset="0" stop-color="#ffffff" />
+        <stop offset="0.7" stop-color="#f1efe6" />
+        <stop offset="1" stop-color="#c9c4b4" />
+      </radialGradient>
+      <radialGradient id="cm-cupglow">
+        <stop offset="0" stop-color="#fff0bd" stop-opacity="1" />
+        <stop offset="0.5" stop-color="#e8c56a" stop-opacity="0.45" />
+        <stop offset="1" stop-color="#e8c56a" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="cm-shimmer">
+        <stop offset="0" stop-color="#fff2c4" stop-opacity="0.8" />
+        <stop offset="1" stop-color="#e8c56a" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <circle class="cm-shine" cx="1108" cy="66" r="60" fill="url(#cm-shimmer)" />
+    <circle class="cm-shine cm-shine-2" cx={TEE.x} cy={TEE.y} r="44" fill="url(#cm-shimmer)" />
+    <circle class="cm-cup-glow" cx={CUP.x} cy={CUP.y} r="52" fill="url(#cm-cupglow)" />
+    {TRAIL.map(([x, y, d]) => (
+      <circle class="cm-trail" cx={x} cy={y} r="3.4" fill="#f3d68f" style={`--d:${d}s`} />
+    ))}
+    <circle class="cm-cup-ring" cx={CUP.x} cy={CUP.y} r="16" fill="none" stroke="#f3d68f" stroke-width="3" />
+    <g class="cm-pin-flag">
+      <line x1={CUP.x} y1={CUP.y} x2={CUP.x} y2={CUP.y - 80} stroke="#f6f1e4" stroke-width="3.5" stroke-linecap="round" />
+      <path class="cm-pennant" d={`M${CUP.x} ${CUP.y - 80} L${CUP.x + 44} ${CUP.y - 67} L${CUP.x} ${CUP.y - 54} Z`} fill="#e3bd5f" />
+    </g>
+    <g class="cm-fly">
+      <ellipse class="cm-ball-shadow" cx={TEE.x} cy={TEE.y + 4} rx="9" ry="4" fill="#000" />
+      <g class="cm-loft">
+        <circle class="cm-ball" cx={TEE.x} cy={TEE.y} r="9" fill="url(#cm-ball)" />
+      </g>
+    </g>
+  </svg>
+)}
+
+{kind === 'roof' && (
+  <svg class="cm cm-roof" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-card-motion style={`--rx1:${RIDGE.x - EAVE_L.x}px;--ry1:${RIDGE.y - EAVE_L.y}px;--rx2:${EAVE_R.x - EAVE_L.x}px;--ry2:${EAVE_R.y - EAVE_L.y}px`}>
+    <defs>
+      <radialGradient id="cm-ridge">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="0.3" stop-color="#e4ffc4" stop-opacity="0.85" />
+        <stop offset="1" stop-color="#8bd14a" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="cm-smoke">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.85" />
+        <stop offset="0.5" stop-color="#e9ece8" stop-opacity="0.35" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="cm-rule" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#eaffd2" stop-opacity="0" />
+        <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.9" />
+        <stop offset="1" stop-color="#eaffd2" stop-opacity="0" />
+      </linearGradient>
+      <clipPath id="cm-rule-clip"><rect x="498" y="366" width="204" height="10" /></clipPath>
+    </defs>
+    {WINDOWS.map((w) => (
+      <rect class="cm-window" x={w.x} y={w.y} width="30" height="30" rx="2" fill="#ffcf6e" />
+    ))}
+    <g class="cm-chimneys">
+      {CHIMNEYS.map((c, i) => [0, 1.6, 3.2].map((d) => (
+        <ellipse class="cm-smoke" cx={c.x} cy={c.y} rx="14" ry="18" fill="url(#cm-smoke)" style={`--d:${(d + i * 0.8).toFixed(1)}s;--sx:${i ? 14 : -14}px`} />
+      )))}
+    </g>
+    <circle class="cm-ridge" cx={EAVE_L.x} cy={EAVE_L.y} r="36" fill="url(#cm-ridge)" />
+    <g clip-path="url(#cm-rule-clip)">
+      <rect class="cm-rule" x="420" y="364" width="90" height="14" fill="url(#cm-rule)" />
+    </g>
   </svg>
 )}
 
@@ -310,6 +406,100 @@ const STAR = 'M0 -12 C1.6 -2.2 2.2 -1.6 12 0 C2.2 1.6 1.6 2.2 0 12 C-1.6 2.2 -2.
     3% { opacity: 1; }
     22% { transform: scale(2.6); opacity: 0; }
     100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  /* ── Tee: struck, flown, holed ── one 7s cycle */
+  .cm-fly, .cm-loft, .cm-ball, .cm-ball-shadow, .cm-pin-flag, .cm-cup-ring, .cm-cup-glow, .cm-shine { transform-box: view-box; }
+  .cm-fly { animation: cm-fly 7s linear 0.5s infinite both; }
+  .cm-loft { animation: cm-loft 7s linear 0.5s infinite both; }
+  .cm-ball { transform-origin: 96px 380px; animation: cm-ballsize 7s linear 0.5s infinite both; }
+  .cm-ball-shadow { opacity: 0.35; }
+  @keyframes cm-fly {
+    0%, 4% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(0.3, 0.45, 0.6, 0.95); }
+    26% { transform: translate(var(--fx), var(--fy)); opacity: 1; }
+    30% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+    96% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+    100% { transform: translate(0, 0); opacity: 0; }
+  }
+  @keyframes cm-loft {
+    0%, 4% { transform: translateY(0); animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+    16.5% { transform: translateY(-120px); animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33); }
+    26%, 100% { transform: translateY(0); }
+  }
+  @keyframes cm-ballsize {
+    0%, 4% { transform: scale(1); }
+    16.5% { transform: scale(1.8); }
+    26% { transform: scale(1); }
+    30%, 100% { transform: scale(0.2); }
+  }
+  .cm-pin-flag { transform-origin: 448px 116px; transform: scaleY(0); animation: cm-flag 7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s infinite both; }
+  @keyframes cm-flag {
+    0%, 26% { transform: scaleY(0); opacity: 0; }
+    32% { transform: scaleY(1); opacity: 1; }
+    86% { transform: scaleY(1); opacity: 1; }
+    94%, 100% { transform: scaleY(0); opacity: 0; }
+  }
+  .cm-cup-ring { transform-origin: 448px 116px; opacity: 0; animation: cm-cup-ring 7s ease-out 0.5s infinite; }
+  @keyframes cm-cup-ring {
+    0%, 26% { transform: scale(0.4); opacity: 0; }
+    28% { opacity: 1; }
+    44%, 100% { transform: scale(3.4); opacity: 0; }
+  }
+  .cm-cup-glow { mix-blend-mode: screen; opacity: 0; animation: cm-cup-glow 7s ease-out 0.5s infinite; }
+  @keyframes cm-cup-glow {
+    0%, 26% { opacity: 0; }
+    29% { opacity: 0.9; }
+    60%, 100% { opacity: 0; }
+  }
+  .cm-trail { opacity: 0; transform-box: fill-box; transform-origin: center; animation: cm-trail 7s ease-out var(--d) infinite both; }
+  @keyframes cm-trail {
+    0% { opacity: 0; transform: scale(0.3); }
+    1.5% { opacity: 1; transform: scale(1.2); }
+    6% { opacity: 0.9; transform: scale(1); }
+    30% { opacity: 0.75; transform: scale(1); }
+    40%, 100% { opacity: 0; transform: scale(0.6); }
+  }
+  .cm-pennant { transform-box: fill-box; transform-origin: left center; animation: cm-pennant 1.3s ease-in-out infinite alternate; }
+  @keyframes cm-pennant { from { transform: scaleX(1); } to { transform: scaleX(0.8) skewY(-4deg); } }
+  .cm-shine { mix-blend-mode: screen; transform-origin: 1108px 66px; opacity: 0; animation: cm-shine 3.6s ease-in-out infinite; }
+  .cm-shine-2 { transform-origin: 96px 380px; animation-delay: 0.5s; animation-duration: 7s; }
+  @keyframes cm-shine {
+    0%, 100% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 0.6; transform: scale(1.15); }
+  }
+
+  /* ── Roof: the ridge lit, the lights on, smoke from the chimneys ── */
+  .cm-ridge, .cm-window, .cm-smoke, .cm-rule { transform-box: view-box; }
+  .cm-ridge { mix-blend-mode: screen; opacity: 0; animation: cm-ridge 6s cubic-bezier(0.45, 0, 0.55, 1) 0.4s infinite; }
+  @keyframes cm-ridge {
+    0% { transform: translate(0, 0); opacity: 0; }
+    3% { opacity: 1; }
+    16% { transform: translate(var(--rx1), var(--ry1)); opacity: 1; }
+    29% { transform: translate(var(--rx2), var(--ry2)); opacity: 1; }
+    32%, 100% { transform: translate(var(--rx2), var(--ry2)); opacity: 0; }
+  }
+  .cm-window { mix-blend-mode: screen; opacity: 0; }
+  .cm.cm-play .cm-window, .cm.cm-played .cm-window { animation: cm-window 1.6s ease-out 1.9s both; }
+  .cm-roof .cm-window + .cm-window { animation-delay: 2.15s !important; }
+  @keyframes cm-window {
+    0% { opacity: 0; }
+    30% { opacity: 0.85; }
+    45% { opacity: 0.3; }
+    60% { opacity: 0.75; }
+    100% { opacity: 0.6; }
+  }
+  .cm-smoke { mix-blend-mode: screen; opacity: 0; animation: cm-smoke 4.8s ease-out var(--d) infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes cm-smoke {
+    0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+    15% { opacity: 0.9; }
+    100% { transform: translate(var(--sx), -110px) scale(2.3, 2.7); opacity: 0; }
+  }
+  .cm-rule { opacity: 0; animation: cm-rule 6s ease-in-out 2.4s infinite; }
+  @keyframes cm-rule {
+    0% { transform: translateX(0); opacity: 0; }
+    3% { opacity: 1; }
+    18% { transform: translateX(300px); opacity: 1; }
+    20%, 100% { transform: translateX(300px); opacity: 0; }
   }
 
   /* ── Cuisine: steam off the plate, sparkles, a gold-leaf sheen ── */
