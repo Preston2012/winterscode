@@ -35,8 +35,8 @@ const breadcrumbLd = breadcrumbSchema(crumbs);
 
   <!-- S339 round 3 (Preston 2026-11-21: fold, dedupe, every word earns its
        place). Seven stacked sections became one rate card in three tabs (new
-       site, rebuild, care), the five questions on a plate, and two folds. The
-       #compare anchor Home and /faq link to still lands. -->
+       site, rebuild, care), and two folds. S453: the five-question compare plate is gone
+       (Preston: "I don't like that line"). -->
   <PageHero
     eyebrow="Pricing"
     h1="One price. Everything in."
@@ -87,18 +87,6 @@ const breadcrumbLd = breadcrumbSchema(crumbs);
 
   <p class="pr-terms"><span class="wc-dot" aria-hidden="true"></span>Every project starts with a free consult and a written quote that holds for 14 days. A 50 percent deposit locks scope and schedule, and the rest is due at launch.</p>
 
-  <section class="pr-compare wc-plate wc-rv" id="compare" aria-labelledby="pr-compare-h">
-    <h2 class="pr-compare-h" id="pr-compare-h">Comparing quotes? <span class="wc-soft">Ask these five.</span></h2>
-    <ul class="wc-bullets wc-bullets--copper pr-compare-list">
-      <li>Who owns the domain and the code?</li>
-      <li>Are the words, photos and logo included?</li>
-      <li>What does it score on Google's phone test?</li>
-      <li>Is there a required monthly fee?</li>
-      <li>Who answers when it breaks?</li>
-    </ul>
-    <p class="pr-p">If the cheaper quote answers all five the same way, take it.</p>
-    <p class="pr-p">Every site I build is scored live on a phone. <a href="/wall">Check any of them on the Wall</a>.</p>
-  </section>
 
   <div class="pr-folds">
     <Fold title={'What "yours to keep" actually means'}>
@@ -150,11 +138,6 @@ const breadcrumbLd = breadcrumbSchema(crumbs);
   .pr-terms { display: flex; gap: 10px; align-items: flex-start; margin: 16px 4px 0; font-size: 14.5px; line-height: 1.5; color: var(--color-ash-300); }
   .pr-terms .wc-dot { margin-top: 6px; }
 
-  .pr-compare { margin-top: 28px; padding: 28px 22px 24px; }
-  .pr-compare-h { margin: 0 0 16px; font-family: var(--wc-display); font-weight: 500; font-size: clamp(26px, 4vw, 40px); line-height: 1.1; letter-spacing: -0.015em; color: #eef1ec; }
-  .pr-compare-list { color: #eef1ec; }
-  .pr-compare-list :global(li) { font-size: 16.5px; }
-  @media (min-width: 740px) { .pr-compare { padding: 36px 40px 32px; } }
 
   .pr-folds { margin-top: 16px; }
   .pr-folds :global(.wc-bullets) { color: var(--color-ash-300); margin-bottom: 12px; }

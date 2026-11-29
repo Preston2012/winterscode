@@ -23,12 +23,6 @@ const faqs: { q: string; a: string; html?: string }[] = [
     a: 'A Winters Code site starts at $1,750 with everything included, and it is yours to keep. Bigger sites and apps are quoted: every project gets a free consult and a written quote that holds for 14 days. The full breakdown is on the pricing page.',
   },
   {
-    // S339 HONE-SPEC: the price doubt, answered right after the price.
-    q: 'Why $1,750 and not a few hundred?',
-    a: 'Because $1,750 is the whole price, not the opening bid. Before you compare, ask any quote five questions: who owns the domain and code, are the words, photos and logo included, what does it score on Google\u2019s phone test, is there a required monthly fee, and who answers when it breaks. If the cheaper quote answers all five the same way, take it.',
-    html: 'Because $1,750 is the whole price, not the opening bid. Before you compare, ask any quote <a href="/pricing#compare">five questions</a>: who owns the domain and code, are the words, photos and logo included, what does it score on Google\u2019s phone test, is there a required monthly fee, and who answers when it breaks. If the cheaper quote answers all five the same way, take it.',
-  },
-  {
     q: 'How fast can you build it?',
     a: 'Sites in days, apps in weeks. Sites start at 3 business days, counted from the day I have what the build needs, and a bigger build gets its timeline in the quote. Apps run 2 to 4 weeks for an MVP, 4 to 8 weeks for a full build, and 8 to 16 for a custom system. No agency runaround, no "next quarter."',
   },
@@ -70,7 +64,7 @@ import WhyWintersCode from '../components/ui/WhyWintersCode.astro';
 
 <BaseLayout
   title="FAQ · Website Cost, Timeline & Ownership · Winters Code"
-  description="What a website costs on the Oregon coast ($1,750, everything in), how long it takes, who owns it, and how to start. Plain answers."
+  description="What a website costs on the Oregon coast, how long it takes, who owns it, and how to start. Plain answers."
   canonicalPath="/faq"
 >
   <Fragment slot="head">
