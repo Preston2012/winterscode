@@ -1,0 +1,172 @@
+---
+/**
+ * SocialLinks. S453 (Preston 2026-11-29: "need to add facebook button in the
+ * footer and menu. It needs to look sexy", then "Put Instagram and Facebook
+ * side by side"). Two riveted plates in one row under "Follow the shop", each
+ * with its network's own roundel as the jewel: the roundel sits in a copper
+ * ring that turns slowly, a light in the network's colour crosses each plate
+ * in turn, and a hover or press lifts the roundel and lights the border.
+ * Reduced motion keeps all of it still.
+ *
+ * Facebook: the canonical og:url Facebook serves for the share link Preston
+ * sent. Instagram: the handle he sent, without its share-tracking query. Both
+ * open in a new tab, rel="me", and both are in schema sameAs.
+ */
+import { business } from '../../lib/business';
+
+interface Props { variant?: 'menu' | 'foot' }
+const { variant = 'foot' } = Astro.props;
+// Simple Icons (CC0) glyphs.
+const FB = 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z';
+const IG = 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.668 1.0745-1.3373 1.3795-2.1279.2957-.7637.4966-1.6366.552-2.9128.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077';
+const menu = variant === 'menu' ? '' : undefined;
+---
+<div class:list={['soc', `soc--${variant}`]}>
+  <p class="soc-h"><span aria-hidden="true"></span>Follow the shop<span aria-hidden="true"></span></p>
+  <div class="soc-row">
+    <a class="soc-plate soc-fb" href={business.facebook} target="_blank" rel="me noopener" data-menu-link={menu}>
+      <span class="soc-jewel" aria-hidden="true">
+        <span class="soc-orbit"></span>
+        <svg class="soc-mark" viewBox="0 0 24 24" width="30" height="30" focusable="false">
+          <circle cx="12" cy="12" r="10.6" fill="#fff" />
+          <path d={FB} fill="#1877F2" />
+        </svg>
+      </span>
+      <span class="soc-name">Facebook<span class="soc-sr"> (opens in a new tab)</span></span>
+      <svg class="soc-go" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </a>
+    <a class="soc-plate soc-ig" href={business.instagram} target="_blank" rel="me noopener" data-menu-link={menu}>
+      <span class="soc-jewel" aria-hidden="true">
+        <span class="soc-orbit"></span>
+        <svg class="soc-mark" viewBox="0 0 24 24" width="30" height="30" focusable="false">
+          <defs>
+            <radialGradient id={`soc-ig-${variant}`} cx="0.3" cy="1.07" r="1.2">
+              <stop offset="0" stop-color="#fdf497" />
+              <stop offset="0.1" stop-color="#fdf497" />
+              <stop offset="0.5" stop-color="#fd5949" />
+              <stop offset="0.68" stop-color="#d6249f" />
+              <stop offset="1" stop-color="#285AEB" />
+            </radialGradient>
+          </defs>
+          <circle cx="12" cy="12" r="12" fill={`url(#soc-ig-${variant})`} />
+          <path d={IG} fill="#fff" transform="translate(5.4 5.4) scale(0.55)" />
+        </svg>
+      </span>
+      <span class="soc-name">Instagram<span class="soc-sr"> (opens in a new tab)</span></span>
+      <svg class="soc-go" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </a>
+  </div>
+</div>
+
+<style>
+  .soc { width: 100%; }
+  .soc--foot { width: min(100%, 420px); margin: 20px auto 0; }
+  .soc--menu { margin-top: 12px; }
+  .soc-h {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 0 0 9px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--color-copper-bright);
+  }
+  .soc-h span { flex: 1; max-width: 70px; height: 1px; background: linear-gradient(90deg, transparent, var(--copper-dim)); }
+  .soc-h span + span { background: linear-gradient(270deg, transparent, var(--copper-dim)); }
+  .soc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .soc-plate {
+    --tint: 24, 119, 242;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 8px 12px 8px 9px;
+    border-radius: 12px;
+    border: 1px solid var(--copper-hairline);
+    background:
+      radial-gradient(130% 150% at 0% 50%, rgba(var(--tint), 0.17), transparent 58%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 70%),
+      #10161a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 28px -18px rgba(0, 0, 0, 0.9);
+    color: var(--color-ash-100);
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: border-color 220ms ease, box-shadow 220ms ease, transform 160ms ease;
+  }
+  .soc-ig { --tint: 214, 36, 159; }
+  .soc-plate:active { transform: scale(0.98); }
+  .soc-plate:focus-visible { outline: 2px solid var(--color-wc-green); outline-offset: 3px; }
+  /* The light that crosses the plate, in the network's colour. */
+  .soc-plate::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -20%; bottom: -20%; left: -45%;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(var(--tint), 0.26), transparent);
+    transform: skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .soc-jewel { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; }
+  .soc-orbit {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--color-copper-bright), rgba(200, 128, 74, 0.1) 30%, var(--color-copper) 55%, rgba(200, 128, 74, 0.1) 80%, var(--color-copper-bright));
+    -webkit-mask: radial-gradient(circle, transparent 17px, #000 17.5px);
+    mask: radial-gradient(circle, transparent 17px, #000 17.5px);
+  }
+  .soc-mark {
+    position: relative;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #0c1114, 0 0 14px rgba(var(--tint), 0.55);
+    transition: transform 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .soc-name { font-family: var(--font-serif); font-style: italic; font-size: 17px; line-height: 1.1; color: #eef1ec; white-space: nowrap; }
+  .soc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .soc-go { margin-left: auto; flex: none; color: var(--color-ash-500); transition: transform 200ms ease, color 200ms ease; }
+  /* Fit by the row's own width, not the screen: the menu panel and the footer
+     give the row different room at the same viewport. Under 380 the arrow goes
+     and the jewel tightens; under 270 (a 320 phone) each plate stacks its jewel
+     over its name so neither name is ever cut. */
+  .soc-row { container: soc / inline-size; }
+  @container soc (max-width: 379px) {
+    .soc-plate { gap: 8px; padding: 8px 10px 8px 8px; }
+    .soc-go { display: none; }
+    .soc-jewel { width: 34px; height: 34px; }
+    .soc-orbit { -webkit-mask: radial-gradient(circle, transparent 14.5px, #000 15px); mask: radial-gradient(circle, transparent 14.5px, #000 15px); }
+    .soc-mark { width: 26px; height: 26px; }
+    .soc-name { font-size: 16px; }
+  }
+  @container soc (max-width: 269px) {
+    .soc-plate { flex-direction: column; justify-content: center; gap: 6px; padding: 10px 6px 9px; min-height: 88px; }
+    .soc-name { font-size: 15px; }
+  }
+
+  @media (hover: hover) {
+    .soc-plate:hover { border-color: rgba(var(--tint), 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 3px rgba(var(--tint), 0.14), 0 16px 34px -18px rgba(0, 0, 0, 0.9); }
+    .soc-plate:hover .soc-mark { transform: translateY(-2px) scale(1.08); }
+    .soc-plate:hover .soc-go { color: var(--color-ash-100); transform: translate(2px, -2px); }
+  }
+  .soc-plate:focus-visible .soc-mark { transform: scale(1.08); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .soc-orbit { animation: soc-orbit 9s linear infinite; }
+    .soc-ig .soc-orbit { animation-direction: reverse; }
+    .soc-plate::after { animation: soc-light 7s ease-in-out 1.2s infinite; }
+    .soc-ig::after { animation-delay: 2.6s; }
+    .soc-mark { animation: soc-breathe 7s ease-in-out 1.2s infinite; }
+    .soc-ig .soc-mark { animation-delay: 2.6s; }
+  }
+  @keyframes soc-orbit { to { transform: rotate(360deg); } }
+  @keyframes soc-light {
+    0% { transform: skewX(-18deg) translateX(0); opacity: 0; }
+    5% { opacity: 1; }
+    24% { transform: skewX(-18deg) translateX(480%); opacity: 1; }
+    28%, 100% { transform: skewX(-18deg) translateX(480%); opacity: 0; }
+  }
+  @keyframes soc-breathe {
+    0%, 28%, 100% { box-shadow: 0 0 0 2px #0c1114, 0 0 14px rgba(var(--tint), 0.55); }
+    12% { box-shadow: 0 0 0 2px #0c1114, 0 0 26px rgba(var(--tint), 0.95); }
+  }
+</style>
