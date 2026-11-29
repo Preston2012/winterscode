@@ -42,7 +42,12 @@ const navItems = [
     href={homepage ? '#hero' : '/'}
     class="topmark-brand"
   >
-    <img src="/wc-seal-96.webp" srcset="/wc-seal-96.webp 96w, /wc-seal-160.webp 160w, /wc-seal-256.webp 256w" sizes="52px" class="topmark-logo" width="52" height="52" decoding="async" alt="" aria-hidden="true" />
+    <span class="topmark-seal">
+      <img src="/wc-seal-96.webp" srcset="/wc-seal-96.webp 96w, /wc-seal-160.webp 160w, /wc-seal-256.webp 256w" sizes="52px" class="topmark-logo" width="52" height="52" decoding="async" alt="" aria-hidden="true" />
+      <span class="ts-ink" aria-hidden="true"></span>
+      <span class="ts-sheen" aria-hidden="true"><span class="ts-band"></span></span>
+      <span class="ts-orbit" aria-hidden="true"></span>
+    </span>
     <span class="topmark-text">
       <span class="name">Winters Code</span>
       <span class="est mono">EST. 2026</span>
@@ -171,6 +176,67 @@ const navItems = [
     display: block;
   }
   @media (min-width: 740px) { .topmark-logo { width: 52px; height: 52px; } }
+
+  /* ─── S453: the seal ───
+     Layers over and around the placed artwork; the image itself is never
+     altered. The rim does not turn (its colours run brown to green, top to
+     bottom, with the disc behind it); light moves over it instead. */
+  .topmark-seal { position: relative; flex: 0 0 auto; display: block; border-radius: 50%; isolation: isolate; }
+  .ts-ink, .ts-sheen, .ts-orbit { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+  .ts-ink { border: 2px solid var(--color-copper-bright); opacity: 0; }
+  .ts-sheen { overflow: hidden; }
+  .ts-band {
+    position: absolute; top: -30%; bottom: -30%; left: -62%; width: 44%;
+    background: linear-gradient(90deg, rgba(255, 236, 206, 0), rgba(255, 236, 206, 0.7) 50%, rgba(255, 236, 206, 0));
+    mix-blend-mode: screen; opacity: 0; transform: rotate(18deg);
+  }
+  /* The rim light: a spark on the outer copper ring and a trail behind it. */
+  .ts-orbit::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(255, 214, 170, 0) 0deg, rgba(255, 214, 170, 0) 250deg, rgba(255, 214, 170, 0.75) 358deg, rgba(255, 214, 170, 0) 360deg);
+    -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(circle closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mix-blend-mode: screen;
+  }
+  .ts-orbit::before {
+    content: ""; position: absolute; top: -2.5px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+    background: radial-gradient(circle, #fffaf0 0, rgba(255, 214, 170, 0.9) 32%, rgba(232, 160, 106, 0) 72%);
+    mix-blend-mode: screen;
+  }
+  .ts-orbit { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ts-orbit { opacity: 1; animation: ts-orbit 14s linear infinite; }
+    .ts-band { animation: ts-sheen 9s ease-in-out 1.3s infinite; }
+    :global(.wc-first) .topmark-logo { animation: ts-press 660ms cubic-bezier(0.2, 1.3, 0.4, 1) 150ms both; }
+    :global(.wc-first) .ts-ink { animation: ts-ink 900ms cubic-bezier(0.2, 0.7, 0.3, 1) 480ms both; }
+    :global(.wc-first) .ts-orbit { animation: ts-orbit 14s linear infinite, ts-fadein 600ms ease-out 900ms both; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .topmark-brand:hover .ts-band { animation: ts-sheen-now 820ms ease-in-out both; }
+    .topmark-brand:hover .ts-orbit { animation-duration: 3.5s; }
+  }
+  @keyframes ts-press {
+    0% { opacity: 0; transform: scale(1.65) rotate(-16deg); }
+    55% { opacity: 1; transform: scale(0.92) rotate(2deg); }
+    78% { transform: scale(1.03) rotate(-0.5deg); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes ts-ink {
+    0% { opacity: 0.95; transform: scale(0.98); }
+    100% { opacity: 0; transform: scale(1.95); }
+  }
+  @keyframes ts-sheen {
+    0% { opacity: 0; transform: translateX(0) rotate(18deg); }
+    2% { opacity: 1; }
+    10% { opacity: 1; transform: translateX(540%) rotate(18deg); }
+    11%, 100% { opacity: 0; transform: translateX(540%) rotate(18deg); }
+  }
+  @keyframes ts-sheen-now {
+    from { opacity: 1; transform: translateX(0) rotate(18deg); }
+    to { opacity: 1; transform: translateX(540%) rotate(18deg); }
+  }
+  @keyframes ts-orbit { to { transform: rotate(360deg); } }
+  @keyframes ts-fadein { from { opacity: 0; } to { opacity: 1; } }
   .topmark-text {
     display: grid;
     grid-template-columns: auto auto;
@@ -412,6 +478,28 @@ const navItems = [
     height: 2px;
     border-radius: 2px;
     background: currentColor;
+    transform-origin: right center;
+  }
+  /* S453: the bars draw in from the right on the first page of a visit, then
+     ripple every 7s, top to bottom. Hover settles them into a stagger. */
+  .topmark-menu-btn .bars span:nth-child(2) { --b: 1; }
+  .topmark-menu-btn .bars span:nth-child(3) { --b: 2; }
+  @media (prefers-reduced-motion: no-preference) {
+    .topmark-menu-btn .bars span { animation: tb-wave 7s ease-in-out calc(2.6s + var(--b, 0) * 110ms) infinite; }
+    :global(.wc-first) .topmark-menu-btn .bars span {
+      animation: tb-draw 520ms cubic-bezier(0.3, 1.4, 0.5, 1) calc(320ms + var(--b, 0) * 90ms) both,
+                 tb-wave 7s ease-in-out calc(2.6s + var(--b, 0) * 110ms) infinite;
+    }
+  }
+  @media (hover: hover) {
+    .topmark-menu-btn:hover .bars span { animation-play-state: paused; transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+    .topmark-menu-btn:hover .bars span:nth-child(1) { transform: scaleX(0.6); }
+    .topmark-menu-btn:hover .bars span:nth-child(3) { transform: scaleX(0.8); }
+  }
+  @keyframes tb-draw { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+  @keyframes tb-wave {
+    0%, 9%, 100% { transform: scaleX(1); }
+    4% { transform: scaleX(0.5); }
   }
   /* The middle bar runs copper into sage, the two brand metals in one
      stroke. Hover brightens it. */

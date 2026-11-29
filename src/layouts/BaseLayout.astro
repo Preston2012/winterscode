@@ -206,6 +206,13 @@ const isPreviewDeploy = !!cfBranch && cfBranch !== prodBranch;
           document.documentElement.classList.add('wc-arm');
         }
       } catch (_) {}
+      // S453: the seal is stamped on the first page of a visit, not every page.
+      try {
+        if (!sessionStorage.getItem('wc-stamped')) {
+          document.documentElement.classList.add('wc-first');
+          sessionStorage.setItem('wc-stamped', '1');
+        }
+      } catch (_) {}
     })();
     (function () {
       var KEY = 'wc-vt-locator';
