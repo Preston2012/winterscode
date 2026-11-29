@@ -5,10 +5,14 @@
  * handles keyboard and screen readers. Pass `group` to let only one fold in
  * a set stay open.
  */
-interface Props { title: string; meta?: string; open?: boolean; group?: string; id?: string; tone?: 'dark' | 'paper' }
-const { title, meta, open = false, group, id, tone = 'dark' } = Astro.props;
+interface Props {
+  title: string; meta?: string; open?: boolean; group?: string; id?: string; tone?: 'dark' | 'paper';
+  /** S453: watch this fold for arrival (lib/in-view), and its place in the set. */
+  inview?: string; i?: number;
+}
+const { title, meta, open = false, group, id, tone = 'dark', inview, i } = Astro.props;
 ---
-<details class:list={['wfold', `wfold--${tone}`]} open={open} name={group} id={id}>
+<details class:list={['wfold', `wfold--${tone}`]} open={open} name={group} id={id} data-inview={inview} style={i === undefined ? undefined : `--i:${i}`}>
   <summary class="wfold-q">
     <span class="wfold-t"><span>{title}</span>{meta && <><span class="sr-only">,</span>{' '}<span class="wfold-meta">{meta}</span></>}</span>
     <span class="wfold-x" aria-hidden="true"></span>
