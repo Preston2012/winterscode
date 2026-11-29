@@ -22,6 +22,9 @@ export const business = {
   phoneDisplay: '541-551-0731',
   cal: 'https://cal.com/preston-winters',
   github: 'https://github.com/Preston2012',
+  /** S453: the shop's Facebook page. The canonical og:url Facebook serves
+   *  for the share link Preston sent (facebook.com/share/1BJ6UzCdy9). */
+  facebook: 'https://www.facebook.com/people/Winters-Code/61596208275708/',
   /** No street address is published (solo shop, by design). City-level only. */
   locality: 'Bandon',
   region: 'OR',
@@ -34,7 +37,7 @@ export const business = {
 } as const;
 
 /** Profiles for schema `sameAs`. Real profiles only. */
-export const sameAs: string[] = [business.github];
+export const sameAs: string[] = [business.github, business.facebook];
 
 // ─────────────────────────────────────────────────────────────
 // SERVICES, the Tier-1 spine. slug → /services/<slug>.

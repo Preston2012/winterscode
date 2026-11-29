@@ -436,6 +436,16 @@ export const portfolio: PortfolioItem[] = [
     status: 'live',
     build: 'new',
     order: 5, // S339 HONE-SPEC: family builds go last on /work
+    // S453 (Preston: "doesn't have a cool card like the rest"): rendered from
+    // her own marks by scripts/cards/scc-card.mjs.
+    image: {
+      src: '/work/south-coast-cuisine-card.webp',
+      srcSmall: '/work/south-coast-cuisine-card-720.webp',
+      srcXSmall: '/work/south-coast-cuisine-card-480.webp',
+      alt: 'South Coast Cuisine: her crossed fork and knife over VIP and Private Chef Service in gold on black, beside a chef spooning sauce over a plated fillet.',
+      width: 1200,
+      height: 630,
+    },
     details: [
       {
         label: 'Scope',

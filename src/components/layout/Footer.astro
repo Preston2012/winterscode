@@ -15,6 +15,7 @@
 import { towns } from '../../lib/business';
 import { sites } from '../../lib/portfolio';
 import { smsHref, telHref, phoneDisplay } from '../../lib/text-cta';
+import FacebookLink from '../ui/FacebookLink.astro';
 
 const year = new Date().getFullYear();
 const sms = smsHref(Astro.url.pathname);
@@ -66,6 +67,7 @@ const legalLinks: L[] = [
       <img src="/wc-logo-96.webp" srcset="/wc-logo-96.webp 96w, /wc-logo-160.webp 160w, /wc-logo-256.webp 256w" sizes="46px" width="46" height="46" decoding="async" loading="lazy" alt="" aria-hidden="true" class="wc-foot-seal" />
       <p class="wc-foot-tag">I build it. I ship it. I maintain it.</p>
       <p class="wc-foot-sub">Custom websites &amp; apps · Oregon Coast</p>
+      <FacebookLink variant="foot" />
     </div>
 
     <!-- S339 round 3: the tagline and the Text and Call links left the footer.

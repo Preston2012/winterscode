@@ -1,0 +1,131 @@
+---
+/**
+ * FacebookLink. S453 (Preston 2026-11-29: "need to add facebook button in the
+ * footer and menu. It needs to look sexy"). One riveted plate in the house
+ * materials with Facebook's own blue roundel as its jewel: the roundel sits
+ * in a copper ring that turns slowly, a blue light crosses the plate every few
+ * seconds, and a hover or press lifts the roundel and lights the border blue.
+ * Reduced motion keeps it still.
+ *
+ * The page: the canonical URL Facebook gives for the share link Preston sent
+ * (facebook.com/share/1BJ6UzCdy9), read from its own og:url. It opens in a new
+ * tab and is marked rel="me", the same profile schema sameAs carries.
+ */
+import { business } from '../../lib/business';
+
+interface Props { variant?: 'menu' | 'foot'; class?: string }
+const { variant = 'foot', class: cls = '' } = Astro.props;
+// The f-logo (Simple Icons, CC0): Facebook's blue disc with the f cut out.
+const F = 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z';
+---
+<a
+  class:list={['fb', `fb--${variant}`, cls]}
+  href={business.facebook}
+  target="_blank"
+  rel="me noopener"
+  data-menu-link={variant === 'menu' ? '' : undefined}
+>
+  <span class="fb-jewel" aria-hidden="true">
+    <span class="fb-orbit"></span>
+    <svg class="fb-f" viewBox="0 0 24 24" width="30" height="30" focusable="false">
+      <circle cx="12" cy="12" r="10.6" fill="#fff" />
+      <path d={F} fill="#1877F2" />
+    </svg>
+  </span>
+  <span class="fb-text">
+    <span class="fb-line">Follow the shop</span>
+    <span class="fb-sub">Facebook &middot; Winters Code</span>
+    <span class="fb-sr">(opens in a new tab)</span>
+  </span>
+  <svg class="fb-go" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+</a>
+
+<style>
+  .fb {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    padding: 10px 16px 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--copper-hairline);
+    background:
+      radial-gradient(120% 140% at 0% 50%, rgba(24, 119, 242, 0.16), transparent 55%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 70%),
+      #10161a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 28px -18px rgba(0, 0, 0, 0.9);
+    color: var(--color-ash-100);
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: border-color 220ms ease, box-shadow 220ms ease, transform 160ms ease;
+  }
+  .fb:active { transform: scale(0.985); }
+  .fb:focus-visible { outline: 2px solid var(--color-wc-green); outline-offset: 3px; }
+  /* The blue light that crosses the plate. */
+  .fb::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -20%;
+    bottom: -20%;
+    left: -40%;
+    width: 34%;
+    background: linear-gradient(100deg, transparent, rgba(120, 175, 255, 0.22), transparent);
+    transform: skewX(-18deg) translateX(0);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fb-jewel { position: relative; flex: none; width: 42px; height: 42px; display: grid; place-items: center; }
+  .fb-orbit {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--color-copper-bright), rgba(200, 128, 74, 0.1) 30%, var(--color-copper) 55%, rgba(200, 128, 74, 0.1) 80%, var(--color-copper-bright));
+    -webkit-mask: radial-gradient(circle, transparent 18px, #000 18.5px);
+    mask: radial-gradient(circle, transparent 18px, #000 18.5px);
+  }
+  .fb-f {
+    position: relative;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #0c1114, 0 0 16px rgba(24, 119, 242, 0.55);
+    transition: transform 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .fb-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+  .fb-line { font-family: var(--font-serif); font-style: italic; font-size: 17px; line-height: 1.15; color: #eef1ec; }
+  .fb-sub { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-copper-bright); }
+  /* Read aloud, not shown: the name stays the words on the plate (label in name). */
+  .fb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .fb-go { margin-left: auto; flex: none; color: var(--color-ash-300); transition: transform 200ms ease, color 200ms ease; }
+
+  @media (hover: hover) {
+    .fb:hover { border-color: rgba(120, 175, 255, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 3px rgba(24, 119, 242, 0.14), 0 16px 34px -18px rgba(0, 0, 0, 0.9); }
+    .fb:hover .fb-f { transform: translateY(-2px) scale(1.08); }
+    .fb:hover .fb-go { color: #9cc4ff; transform: translate(2px, -2px); }
+  }
+  .fb:focus-visible .fb-f { transform: scale(1.08); }
+
+  /* The footer plate sits centred under the masthead; the menu plate fills
+     the foot of the shop directory. */
+  .fb--foot { display: inline-flex; width: min(100%, 320px); margin: 18px auto 0; }
+  .fb--menu { margin-top: 10px; width: 100%; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fb-orbit { animation: fb-orbit 9s linear infinite; }
+    .fb::after { animation: fb-light 6.5s ease-in-out 1.2s infinite; }
+    .fb-f { animation: fb-breathe 6.5s ease-in-out 1.2s infinite; }
+  }
+  @keyframes fb-orbit { to { transform: rotate(360deg); } }
+  @keyframes fb-light {
+    0% { transform: skewX(-18deg) translateX(0); opacity: 0; }
+    6% { opacity: 1; }
+    26% { transform: skewX(-18deg) translateX(520%); opacity: 1; }
+    30%, 100% { transform: skewX(-18deg) translateX(520%); opacity: 0; }
+  }
+  @keyframes fb-breathe {
+    0%, 30%, 100% { box-shadow: 0 0 0 2px #0c1114, 0 0 16px rgba(24, 119, 242, 0.55); }
+    12% { box-shadow: 0 0 0 2px #0c1114, 0 0 26px rgba(80, 150, 255, 0.95); }
+  }
+</style>

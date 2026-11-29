@@ -19,13 +19,17 @@
  *   pins        Grand Management: a ring goes out from the Park Avenue office
  *               and each town's pin answers in turn, nearest first, out to
  *               Prineville: one office reaching every community it manages.
+ *   cuisine     South Coast Cuisine (S453): steam rises off the fillet she is
+ *               plating, gold sparkles set around VIP the way her page
+ *               scatters them, and a gold-leaf sheen crosses VIP and Private
+ *               Chef Service every few seconds.
  *
  * Rules: motion only while the card is on screen (paused off screen, so
  * phones do no work for cards nobody sees), transforms and opacity only,
  * nothing at all under prefers-reduced-motion or without JavaScript: the
  * card is then exactly its art.
  */
-interface Props { kind: 'lighthouse' | 'flag' | 'lawn' | 'pins' }
+interface Props { kind: 'lighthouse' | 'flag' | 'lawn' | 'pins' | 'cuisine' }
 const { kind } = Astro.props;
 // Measured on the card art (bbtd-card.webp, taylor-card.webp), 1200x630.
 const LANTERN = { x: 574, y: 98 };
@@ -43,6 +47,18 @@ const PINS: [number, number][] = [
 ];
 const pinDelay = ([x, y]: [number, number]) =>
   (0.35 + Math.hypot(x - OFFICE.x, y - OFFICE.y) * 0.0065).toFixed(2);
+// Measured on south-coast-cuisine-card.webp, 1200x630 (scc-card.mjs prints the
+// type boxes): the steam leaves the top of the fillet, the sparkles sit off the
+// corners of VIP, the sheen crosses the VIP and Private Chef Service block.
+const PUFFS = [
+  { x: 985, y: 430, dx: -18, d: 0 }, { x: 1012, y: 426, dx: 14, d: 1.1 }, { x: 968, y: 438, dx: -30, d: 2.2 },
+  { x: 1030, y: 436, dx: 26, d: 3.2 }, { x: 998, y: 432, dx: -6, d: 4.1 },
+];
+const SPARKS = [
+  { x: 240, y: 214, s: 1, d: 0.2 }, { x: 492, y: 226, s: 0.8, d: 1.0 }, { x: 484, y: 306, s: 0.6, d: 1.9 },
+  { x: 228, y: 300, s: 0.7, d: 2.6 }, { x: 420, y: 124, s: 0.55, d: 3.3 }, { x: 600, y: 352, s: 0.5, d: 0.6 },
+];
+const STAR = 'M0 -12 C1.6 -2.2 2.2 -1.6 12 0 C2.2 1.6 1.6 2.2 0 12 C-1.6 2.2 -2.2 1.6 -12 0 C-2.2 -1.6 -1.6 -2.2 0 -12Z';
 ---
 {kind === 'lighthouse' && (
   <svg class="cm cm-lighthouse" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-card-motion>
@@ -124,6 +140,34 @@ const pinDelay = ([x, y]: [number, number]) =>
       </g>
       <rect class="cm-mower" x="-60" y="0" width="60" height="630" fill="url(#cm-blade)" />
     </g>
+  </svg>
+)}
+
+{kind === 'cuisine' && (
+  <svg class="cm cm-cuisine" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-card-motion>
+    <defs>
+      <radialGradient id="cm-steam">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.8" />
+        <stop offset="0.5" stop-color="#f4f1ec" stop-opacity="0.32" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="cm-leaf">
+        <stop offset="0" stop-color="#fff3d6" stop-opacity="0.62" />
+        <stop offset="0.45" stop-color="#f3d9a4" stop-opacity="0.22" />
+        <stop offset="1" stop-color="#f3d9a4" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <g class="cm-steam">
+      {PUFFS.map((p) => (
+        <ellipse class="cm-puff" cx={p.x} cy={p.y} rx="26" ry="48" fill="url(#cm-steam)" style={`--dx:${p.dx}px;--d:${p.d}s`} />
+      ))}
+    </g>
+    <ellipse class="cm-leaf" cx="150" cy="290" rx="120" ry="70" fill="url(#cm-leaf)" />
+    {SPARKS.map((sp) => (
+      <g transform={`translate(${sp.x} ${sp.y}) scale(${sp.s})`}>
+        <path class="cm-spark" d={STAR} fill="#F3D9A4" style={`--d:${sp.d}s`} />
+      </g>
+    ))}
   </svg>
 )}
 
@@ -266,6 +310,30 @@ const pinDelay = ([x, y]: [number, number]) =>
     3% { opacity: 1; }
     22% { transform: scale(2.6); opacity: 0; }
     100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  /* ── Cuisine: steam off the plate, sparkles, a gold-leaf sheen ── */
+  .cm-steam { mix-blend-mode: screen; }
+  .cm-puff { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cm-puff 5.2s cubic-bezier(0.3, 0.1, 0.4, 1) var(--d) infinite; }
+  @keyframes cm-puff {
+    0% { transform: translate(0, 0) scale(0.45, 0.4); opacity: 0; }
+    14% { opacity: 1; }
+    45% { transform: translate(calc(var(--dx) * -0.5), -90px) scale(1.3, 1.5); opacity: 0.75; }
+    100% { transform: translate(var(--dx), -200px) scale(2, 2.3); opacity: 0; }
+  }
+  .cm-leaf { transform-box: view-box; mix-blend-mode: screen; opacity: 0; }
+  .cm.cm-play .cm-leaf, .cm.cm-played .cm-leaf { animation: cm-leaf 7s cubic-bezier(0.45, 0.05, 0.35, 1) 0.4s infinite; }
+  @keyframes cm-leaf {
+    0% { transform: translateX(0); opacity: 0; }
+    4% { opacity: 1; }
+    22% { transform: translateX(380px); opacity: 1; }
+    26%, 100% { transform: translateX(420px); opacity: 0; }
+  }
+  .cm-spark { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cm-twinkle 3.8s ease-in-out var(--d) infinite; filter: drop-shadow(0 0 6px rgba(243, 217, 164, 0.9)); }
+  @keyframes cm-twinkle {
+    0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+    18% { transform: scale(1.15) rotate(40deg); opacity: 1; }
+    36% { transform: scale(0) rotate(90deg); opacity: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
