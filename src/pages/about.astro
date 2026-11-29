@@ -34,13 +34,14 @@ import Tabs from '../components/ui/Tabs.astro';
   <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]} />
 
   <Fragment slot="head">
-    <!-- Preload the LCP element, which is the portrait, not the wash. The wash
-         renders at 0.4 opacity behind the content and was holding the only
-         high-priority image slot on this page while the portrait sat on
-         loading="lazy". Verified with web/tests/lcp-element.mjs at 412w
-         dpr1.75: the LCP candidate is IMG.ab-photo-img. If this page's layout
-         changes, re-measure before changing this line. -->
-    <link rel="preload" as="image" imagesrcset="/photo/preston-560.webp 560w, /photo/preston-840.webp 840w, /photo/preston-1120.webp 1120w" imagesizes="(min-width: 1024px) 380px, (min-width: 740px) 300px, 84vw" fetchpriority="high" />
+    <!-- The portrait is preloaded: it is the LCP on wider screens. S453
+         re-measure (Lighthouse mobile, 412w dpr1.75): the phone's LCP is the
+         hero wash, a hair larger than the portrait there, so PageHero takes
+         lcp (fetchpriority high) and the wash file was re-encoded lighter.
+         On a phone the portrait waits its turn (no preload, normal priority,
+         a 640w file for the 605px it needs at dpr 1.75); from 740px up it is
+         preloaded high. Re-measure before changing either. -->
+    <link rel="preload" as="image" media="(min-width: 740px)" imagesrcset="/photo/preston-560.webp 560w, /photo/preston-640.webp 640w, /photo/preston-840.webp 840w, /photo/preston-1120.webp 1120w" imagesizes="(min-width: 1024px) 380px, 300px" fetchpriority="high" />
   </Fragment>
 
   <PageHero
@@ -50,6 +51,8 @@ import Tabs from '../components/ui/Tabs.astro';
     sub2="I've owned small businesses. I know what it's like to drown in software you didn't choose."
     bgImage="/photo/local/grass-coast-wash"
     bgOpacity={0.4}
+    lcp
+    intro
   />
 
   <!-- S339 round 3 (Preston 2026-11-21: fold, dedupe, cut numbers). The
@@ -63,6 +66,7 @@ import Tabs from '../components/ui/Tabs.astro';
           type="image/webp"
           srcset="
             /photo/preston-560.webp 560w,
+            /photo/preston-640.webp 640w,
             /photo/preston-840.webp 840w,
             /photo/preston-1120.webp 1120w
           "
@@ -74,7 +78,6 @@ import Tabs from '../components/ui/Tabs.astro';
           width="840"
           height="796"
           loading="eager"
-          fetchpriority="high"
           decoding="async"
           class="ab-photo-img"
         />
@@ -83,18 +86,19 @@ import Tabs from '../components/ui/Tabs.astro';
         Coquille River Lighthouse, Bandon. Where I'm from, where I work,
         where my kids are growing up.
       </figcaption>
+      <p class="ab-gen" aria-hidden="true" data-inview="0.9" data-late="900"><svg class="ab-tally" viewBox="0 0 48 24" width="48" height="24" focusable="false"><path class="ab-t" d="M6 4V20" pathLength="1" style="--s:0" /><path class="ab-t" d="M13 4V20" pathLength="1" style="--s:1" /><path class="ab-t" d="M20 4V20" pathLength="1" style="--s:2" /><path class="ab-t" d="M27 4V20" pathLength="1" style="--s:3" /><path class="ab-t" d="M2 17L31 7" pathLength="1" style="--s:4" /><path class="ab-t" d="M42 4V20" pathLength="1" style="--s:5" /></svg><span>Six generations in Bandon</span></p>
     </figure>
 
     <div class="ab-prose">
-      <h2 class="ab-story-h" id="ab-story-h">The short version.</h2>
+      <h2 class="ab-story-h" id="ab-story-h" data-inview="0.6" data-late="700">The short version.</h2>
 
-      <p>
+      <p data-inview="0.15" data-late="820">
         <span class="ab-hl-place">Sixth generation Bandon</span>. My dad's fifth gen, his dad before him,
         all the way back. I grew up here. My three daughters are growing
         up here. The plan is to stay.
       </p>
 
-      <p>
+      <p data-inview="0.15" data-late="940">
         I'm self-taught on every stack I work in. Started with landscaping
         as a teenager and never stopped, I'm a licensed landscaping pro
         in Oregon. Picked up code somewhere along the way and didn't put
@@ -103,11 +107,11 @@ import Tabs from '../components/ui/Tabs.astro';
         up on time, do the job right, and not make excuses. The same
         rules apply to software.
       </p>
-      <p>
+      <p data-inview="0.15" data-late="1060">
         Other things I've built are on <a href="/work">the work page</a>.
       </p>
 
-      <p>
+      <p data-inview="0.15" data-late="1180">
         That same AI work runs under every build I do. I built my
         own <span class="ab-hl-app">memory engine</span> on top of Claude and use it on every
         project, so I'm not relearning your business every time we
@@ -115,7 +119,7 @@ import Tabs from '../components/ui/Tabs.astro';
         who took your first call writes your code.
       </p>
 
-      <p>
+      <p data-inview="0.15" data-late="1300">
         Winters Code brought all of that home. I build the kind of
         tools I wish I'd had,
         for the kind of businesses I grew up around. Built to last,
@@ -127,6 +131,7 @@ import Tabs from '../components/ui/Tabs.astro';
   <Tabs
     label="How I run the shop"
     cols={3}
+    motion
     tabs={[
       { id: 'how', label: 'How I work', sub: 'Plain rules. I keep them.', icon: 'all' },
       { id: 'believe', label: 'What I believe', sub: "Four rules I won't bend.", icon: 'lock' },
@@ -160,6 +165,29 @@ import Tabs from '../components/ui/Tabs.astro';
 
   <Contact headerTitle="Let's talk." />
 </BaseLayout>
+
+<script>
+  import '../lib/in-view';
+  // S453 About motion. The page arrives in reading order on the hero's clock,
+  // like /work and /faq: the portrait develops, the generations tally, then
+  // the story, a paragraph at a time, each marking its highlighted words. A
+  // paragraph already on screen when the page opens is part of the first
+  // paint and never fades; it only marks its words when its turn comes.
+  document.querySelectorAll<HTMLElement>('.ab-story [data-inview]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) el.dataset.onfirst = '';
+  });
+  const heroAnim = document.querySelector('.ph-intro .ph-sub')?.getAnimations?.()[0];
+  const heroAt = () => (typeof heroAnim?.startTime === 'number' ? heroAnim.startTime : performance.now());
+  document.querySelectorAll<HTMLElement>('.ab-story [data-inview]').forEach((el) => {
+    el.addEventListener('wc:in', () => {
+      if (el.classList.contains('is-instant')) return;
+      const late = Math.max(0, heroAt() + Number(el.dataset.late || 0) - performance.now());
+      el.style.setProperty('--late', `${Math.round(late)}ms`);
+      setTimeout(() => el.style.removeProperty('--late'), late + 2000);
+    });
+  });
+</script>
 
 <style>
   /* ─── Shared block scaffolding ─── */
@@ -220,6 +248,58 @@ import Tabs from '../components/ui/Tabs.astro';
     border: 1px solid var(--copper-hairline);
     display: block;
   }
+  /* ─── S453: the portrait develops like a print ───
+     A warm sepia (blend: color) and a pale haze sit over the photo at first
+     paint and clear over a second. The photo itself is painted from the first
+     frame (it is the LCP on wide screens); only the wash over it moves. Armed
+     by the head script (html.wc-arm), so without script or with reduced
+     motion the photo is simply there. */
+  .ab-photo picture { display: block; position: relative; border-radius: var(--radius-card, 10px); }
+  .ab-photo picture::before, .ab-photo picture::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  }
+  .ab-photo picture::after { background: #c49a6c; mix-blend-mode: color; }
+  .ab-photo picture::before { background: radial-gradient(120% 90% at 50% 40%, rgba(255, 246, 228, 0.55), rgba(255, 238, 210, 0.2)); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wc-arm) .ab-photo picture::after { animation: ab-sepia 1000ms cubic-bezier(0.4, 0, 0.2, 1) 650ms both; }
+    :global(.wc-arm) .ab-photo picture::before { animation: ab-haze 820ms ease-out 650ms both; }
+  }
+  @keyframes ab-sepia { from { opacity: 0.92; } to { opacity: 0; } }
+  @keyframes ab-haze { from { opacity: 1; } to { opacity: 0; } }
+
+  /* Six generations, tallied: four strokes, the cross, the sixth. */
+  .ab-gen {
+    display: flex; align-items: center; gap: 10px;
+    margin: 12px 0 0;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--color-copper-bright);
+  }
+  .ab-tally { flex: none; overflow: visible; }
+  .ab-t { fill: none; stroke: var(--color-copper-bright); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  :global(.wc-arm) .ab-gen:not(.is-in) .ab-t,
+  .ab-gen[data-armed]:not(.is-in) .ab-t { stroke-dashoffset: 1; animation: ab-failsafe 1ms linear 3s forwards; }
+  :global(.wc-arm) .ab-gen:not(.is-in) span,
+  .ab-gen[data-armed]:not(.is-in) span { opacity: 0; animation: ab-failsafe-o 1ms linear 3s forwards; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ab-gen.is-in:not(.is-instant) .ab-t { animation: ab-stroke 240ms cubic-bezier(0.5, 0, 0.3, 1) calc(var(--late, 0ms) + var(--s) * 130ms) both; }
+    .ab-gen.is-in:not(.is-instant) span { animation: ab-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--late, 0ms) + 820ms) both; }
+  }
+  @keyframes ab-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes ab-failsafe { to { stroke-dashoffset: 0; } }
+  @keyframes ab-failsafe-o { to { opacity: 1; } }
+
+  /* The story, a paragraph at a time. Off the first screen a paragraph waits
+     unseen and rises as it arrives; on it, it is already painted. */
+  .ab-prose [data-armed]:not(.is-in):not([data-onfirst]) { opacity: 0; }
+  .ab-story :is(p, h2):has(:focus-visible) { animation: none !important; opacity: 1 !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ab-prose .is-in:not(.is-instant):not([data-onfirst]) { animation: ab-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--late, 0ms) both; }
+    /* Each highlighted phrase is marked in as its paragraph lands. */
+    .ab-prose p.is-in:not(.is-instant) :is(.ab-hl-place, .ab-hl-app) { animation: ab-mark 720ms cubic-bezier(0.6, 0, 0.2, 1) calc(var(--late, 0ms) + 320ms) both; }
+  }
+  @keyframes ab-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes ab-mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+
   .ab-photo-cap {
     font-family: var(--font-mono);
     font-size: 11px;
@@ -282,6 +362,14 @@ import Tabs from '../components/ui/Tabs.astro';
      place/roots story. Color carries it; weight stays light. */
   .ab-hl-app { color: var(--color-wc-green); font-weight: 600; }
   .ab-hl-place { color: var(--color-copper-bright); font-weight: 600; }
+  /* S453: a marker band behind each highlight (low, so it never reads as a link). */
+  .ab-hl-app, .ab-hl-place {
+    background-repeat: no-repeat; background-position: 0 100%; background-size: 100% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    padding: 0 2px; margin: 0 -2px; border-radius: 2px;
+  }
+  .ab-hl-app { background-image: linear-gradient(transparent 48%, rgba(77, 216, 168, 0.16) 48%); }
+  .ab-hl-place { background-image: linear-gradient(transparent 48%, rgba(232, 160, 106, 0.18) 48%); }
 
   /* ─── Section 02: How I work ─── */
   .ab-how-list {
