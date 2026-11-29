@@ -129,7 +129,6 @@ const cordD = (c: (typeof CORDS)[number]) => `M${at(c.a).x} ${at(c.a).y} Q${c.cx
     overflow: hidden;
     isolation: isolate;
     padding: clamp(48px, 8vw, 120px) var(--home-gut) clamp(44px, 7vw, 104px);
-    view-timeline: --hh block;
   }
   .hh-glow {
     position: absolute;
@@ -274,35 +273,18 @@ const cordD = (c: (typeof CORDS)[number]) => `M${at(c.a).x} ${at(c.a).y} Q${c.cx
     .hk-pop { transform-box: view-box; animation: hk-drop 560ms cubic-bezier(.2, .9, .25, 1.25) both; animation-delay: calc(1100ms + var(--i) * 55ms); }
     .hf-press { animation: hf-press 640ms cubic-bezier(.2, .85, .25, 1.1) both; animation-delay: calc(1650ms + var(--i) * 120ms); }
 
-    @supports (animation-timeline: view()) {
-      .hk-chip {
-        transform-box: view-box;
-        animation: hk-sink linear both;
-        animation-timeline: --hh;
-        animation-range: exit 0% exit 62%;
-      }
-      .hh-knot {
-        animation: hk-center linear both;
-        animation-timeline: --hh;
-        animation-range: exit 0% exit 62%;
-      }
-      .hk-cords {
-        transform-box: view-box; transform-origin: 300px 540px;
-        animation: hk-cords-sink linear both;
-        animation-timeline: --hh;
-        animation-range: exit 0% exit 50%;
-      }
-      .hh-glow {
-        animation: hh-drift linear both;
-        animation-timeline: --hh;
-        animation-range: exit 0% exit 100%;
-      }
-      .hh-inner {
-        animation: hh-leave linear both;
-        animation-timeline: --hh;
-        animation-range: exit 35% exit 100%;
-      }
-    }
+    /* S453 hotfix (iPhone): the exit is two states (index.astro toggles
+       hh-out), one short transition each way, never scrubbed by scroll. */
+    .hk-chip { transform-box: view-box; transition: transform 700ms cubic-bezier(.4, 0, .2, 1) calc(var(--i) * 18ms), opacity 500ms ease calc(var(--i) * 18ms); }
+    .hh.hh-out .hk-chip { transform: translate(var(--dx), var(--dy)) rotate(0deg) scale(0.2); opacity: 0; }
+    .hh-knot { transition: transform 800ms cubic-bezier(.4, 0, .2, 1); }
+    .hh.hh-out .hh-knot { transform: translate(var(--kx), var(--ky)); }
+    .hk-cords { transform-box: view-box; transform-origin: 300px 540px; transition: transform 600ms cubic-bezier(.4, 0, .2, 1), opacity 500ms ease; }
+    .hh.hh-out .hk-cords { transform: scale(0.06, 0.02); opacity: 0; }
+    .hh-glow { transition: transform 900ms ease, opacity 900ms ease; }
+    .hh.hh-out .hh-glow { transform: translate3d(0, 18%, 0) scale(1.1); opacity: 0.6; }
+    .hh-inner { transition: transform 600ms ease, opacity 600ms ease; }
+    .hh.hh-out .hh-inner { transform: translateY(-48px); opacity: 0.25; }
   }
   @keyframes hk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 

@@ -42,8 +42,8 @@ const fallbackWhen = new Date(LH_FALLBACK_AT).toLocaleDateString('en-US', { mont
 
 <section class="wm" id="why" aria-labelledby="wm-h2">
   <div class="wm-inner">
-    <p class="wc-eyebrow"><span class="wc-dot" aria-hidden="true"></span>Why it's worth it</p>
-    <h2 class="wc-h2" id="wm-h2">Why $1,750 and <span class="wc-soft">not a few hundred.</span></h2>
+    <p class="wc-eyebrow" data-inview="0.8"><span class="wc-dot" aria-hidden="true"></span>Why it's worth it</p>
+    <h2 class="wc-h2" id="wm-h2" data-inview="0.6">Why $1,750 and <span class="wc-soft">not a few hundred.</span></h2>
 
     <!-- Round 4 (Preston: "looks bad, rethink and shrink"): one spec sheet.
          The meter and the four values share a riveted plate, the values a
@@ -70,7 +70,7 @@ const fallbackWhen = new Date(LH_FALLBACK_AT).toLocaleDateString('en-US', { mont
         </div>
         <p class="wm-meter-note">From my audit of 169 Coos County business sites. <a href="/wall">Mine, live on the Wall</a></p>
       </figure>
-      <ul class="wm-specs">
+      <ul class="wm-specs" data-inview="0.3">
         {VALUES.map((v, i) => (
           <li class="wm-spec" style={`--i:${i}`}>
             <span class="wm-spec-h"><Icon name={v.icon} size={18} class="wm-spec-i" />{v.head}</span>
@@ -81,7 +81,7 @@ const fallbackWhen = new Date(LH_FALLBACK_AT).toLocaleDateString('en-US', { mont
     </div>
     <a class="wc-link wm-compare" href="/pricing#compare">Comparing quotes? Ask these five <Arrow size={16} /></a>
 
-    <div class="wm-who wc-plate">
+    <div class="wm-who wc-plate" data-inview="0.35">
       <span class="wm-photo-frame"><img
         class="wm-photo"
         src="/photo/preston-560.webp"
@@ -240,26 +240,15 @@ const fallbackWhen = new Date(LH_FALLBACK_AT).toLocaleDateString('en-US', { mont
       animation: wm-drop 420ms cubic-bezier(.2, .9, .3, 1.35) both;
       animation-delay: calc(850ms + var(--d) * 45ms);
     }
-    @supports (animation-timeline: view()) {
-      .wm-specs { view-timeline: --wm-specs block; view-timeline-inset: var(--vi); }
-      .wm-spec { animation: wm-in linear both; animation-timeline: --wm-specs; animation-range: entry calc(var(--i) * 8%) entry calc(36% + var(--i) * 8%); }
-      .wm-spec-h :global(.wm-spec-i) {
-        animation: wm-stamp linear both;
-        animation-timeline: --wm-specs;
-        animation-range: entry calc(8% + var(--i) * 8%) entry calc(46% + var(--i) * 8%);
-      }
-      .wm-photo {
-        animation: wm-develop linear both;
-        animation-timeline: view(block var(--vi));
-        animation-range: entry 0% entry 100%;
-      }
-      .wm-who-name {
-        animation: wm-in linear both;
-        animation-timeline: view(block var(--vi));
-        animation-range: entry 0% entry 90%;
-      }
-    }
+    /* S453 hotfix (iPhone): played once on arrival, never scrubbed. */
+    .wm-specs.is-in:not(.is-instant) .wm-spec { animation: wm-in 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--i) * 90ms) both; }
+    .wm-specs.is-in:not(.is-instant) .wm-spec-h :global(.wm-spec-i) { animation: wm-stamp 560ms cubic-bezier(0.3, 1.4, 0.5, 1) calc(340ms + var(--i) * 90ms) both; }
+    .wm-who.is-in:not(.is-instant) .wm-photo { animation: wm-develop 1000ms ease-out both; }
+    .wm-who.is-in:not(.is-instant) .wm-who-name { animation: wm-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both; }
   }
+  .wm-specs[data-armed]:not(.is-in) .wm-spec { opacity: 0; }
+  .wm-who[data-armed]:not(.is-in) .wm-photo { transform: scale(1.7); filter: grayscale(1) sepia(0.6) contrast(0.7) brightness(1.5) blur(3px); }
+  .wm-who[data-armed]:not(.is-in) .wm-who-name { opacity: 0; }
   @keyframes wm-drop {
     from { opacity: 0; transform: translateY(-16px) scale(0.4); }
     to { opacity: 1; transform: none; }

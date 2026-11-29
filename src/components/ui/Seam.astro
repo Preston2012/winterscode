@@ -13,7 +13,7 @@
  */
 ---
 
-<div class="seam" aria-hidden="true"><i class="seam-line"></i><span></span></div>
+<div class="seam" aria-hidden="true" data-inview="0.5"><i class="seam-line"></i><span></span></div>
 
 <style>
   .seam {
@@ -35,19 +35,12 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .seam-line {
-        transform-origin: 50% 50%;
-        animation: seam-run linear both;
-        animation-timeline: view(block var(--vi));
-        animation-range: entry 10% cover 26%;
-      }
-      .seam span {
-        animation: seam-set linear both;
-        animation-timeline: view(block var(--vi));
-        animation-range: entry 0% cover 20%;
-      }
-    }
+    /* S453 hotfix (iPhone): played once on arrival, never scrubbed. */
+    .seam-line { transform-origin: 50% 50%; }
+    .seam.is-in:not(.is-instant) .seam-line { animation: seam-run 760ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .seam.is-in:not(.is-instant) span { animation: seam-set 640ms ease-out 220ms both; }
+    .seam[data-armed]:not(.is-in) .seam-line { transform: scaleX(0); opacity: 0.4; }
+    .seam[data-armed]:not(.is-in) span { transform: scale(0); }
   }
   @keyframes seam-run {
     from { transform: scaleX(0); opacity: 0.4; }
