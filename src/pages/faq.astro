@@ -23,12 +23,6 @@ const faqs: { q: string; a: string; html?: string }[] = [
     a: 'A Winters Code site starts at $1,750 with everything included, and it is yours to keep. Bigger sites and apps are quoted: every project gets a free consult and a written quote that holds for 14 days. The full breakdown is on the pricing page.',
   },
   {
-    // S339 HONE-SPEC: the price doubt, answered right after the price.
-    q: 'Why $1,750 and not a few hundred?',
-    a: 'Because $1,750 is the whole price, not the opening bid. Before you compare, ask any quote five questions: who owns the domain and code, are the words, photos and logo included, what does it score on Google\u2019s phone test, is there a required monthly fee, and who answers when it breaks. If the cheaper quote answers all five the same way, take it.',
-    html: 'Because $1,750 is the whole price, not the opening bid. Before you compare, ask any quote <a href="/pricing#compare">five questions</a>: who owns the domain and code, are the words, photos and logo included, what does it score on Google\u2019s phone test, is there a required monthly fee, and who answers when it breaks. If the cheaper quote answers all five the same way, take it.',
-  },
-  {
     q: 'How fast can you build it?',
     a: 'Sites in days, apps in weeks. Sites start at 3 business days, counted from the day I have what the build needs, and a bigger build gets its timeline in the quote. Apps run 2 to 4 weeks for an MVP, 4 to 8 weeks for a full build, and 8 to 16 for a custom system. No agency runaround, no "next quarter."',
   },
@@ -70,7 +64,7 @@ import WhyWintersCode from '../components/ui/WhyWintersCode.astro';
 
 <BaseLayout
   title="FAQ · Website Cost, Timeline & Ownership · Winters Code"
-  description="What a website costs on the Oregon coast ($1,750, everything in), how long it takes, who owns it, and how to start. Plain answers."
+  description="What a website costs on the Oregon coast, how long it takes, who owns it, and how to start. Plain answers."
   canonicalPath="/faq"
 >
   <Fragment slot="head">
@@ -90,16 +84,23 @@ import WhyWintersCode from '../components/ui/WhyWintersCode.astro';
     showcase
     bgPosition="center 50%"
     textPos="split"
+    intro
   />
 
   <!-- S339 round 3: the questions are house folds, one open at a time; the
        Text key follows them instead of standing in front of them. -->
+  <div class="faqp-meter" data-inview="0.5" data-late="700" aria-hidden="true">
+    <p class="fm-read"><span class="fm-q">Q.01 to Q.{String(faqs.length + 1).padStart(2, '0')}</span><span class="fm-count"><span class="fm-n">1</span> of {faqs.length + 1} answered</span><span class="fm-done">All {faqs.length + 1} answered.</span></p>
+    <div class="fm-bar">
+      {Array.from({ length: faqs.length + 1 }, (_, k) => <span class:list={['fm-seg', { 'is-lit': k === 0 }]} style={`--k:${k}`}></span>)}
+    </div>
+  </div>
   <section class="faqp" aria-label="Frequently asked questions">
-    <Fold title="Why Winters Code?" group="faq" open>
-      <WhyWintersCode />
+    <Fold title="Why Winters Code?" group="faq" open inview="0.08" i={0}>
+      <WhyWintersCode tally />
     </Fold>
-    {faqs.map((item) => (
-      <Fold title={item.q} group="faq">
+    {faqs.map((item, k) => (
+      <Fold title={item.q} group="faq" inview="0.08" i={k + 1}>
         {item.html ? <p set:html={item.html} /> : <p>{item.a}</p>}
       </Fold>
     ))}
@@ -112,6 +113,68 @@ import WhyWintersCode from '../components/ui/WhyWintersCode.astro';
   <Contact />
 </BaseLayout>
 
+<script>
+  import { countUp } from '../lib/in-view';
+  // S453 FAQ motion (Preston 2026-11-29, "go on FAQ"). The page arrives in
+  // reading order on the hero's clock, the way /work does: a fold already on
+  // screen when the page opens is part of the first paint and never fades, it
+  // only welds and stamps its number; folds below are dealt in as each one
+  // arrives. The tally fills one segment per question the reader has opened.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const folds = [...document.querySelectorAll<HTMLDetailsElement>('.faqp details.wfold')];
+  folds.forEach((f) => {
+    const r = f.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) f.dataset.onfirst = '';
+  });
+  const heroAnim = document.querySelector('.ph-intro .ph-sub')?.getAnimations?.()[0];
+  const heroAt = () => (typeof heroAnim?.startTime === 'number' ? heroAnim.startTime : performance.now());
+  document.querySelectorAll<HTMLElement>('.faqp [data-inview], .faqp-meter[data-inview]').forEach((el) => {
+    el.addEventListener('wc:in', () => {
+      if (el.classList.contains('is-instant')) return;
+      // A fold waits for the tally above it (data-late 700) and lands after it.
+      const due = Number(el.dataset.late || (el.matches('.wfold') ? 900 : 0));
+      const late = Math.max(0, heroAt() + due - performance.now());
+      el.style.setProperty('--late', `${Math.round(late)}ms`);
+      // Once it has played, the clock comes off, so nothing later waits on it.
+      setTimeout(() => el.style.removeProperty('--late'), late + 1600);
+      // The Why list counts its numbers as its lines land.
+      el.querySelectorAll<HTMLElement>('[data-tally]').forEach((n, k) => {
+        n.dataset.count = n.dataset.tally;
+        setTimeout(() => countUp(n, 800), late + 380 + k * 70);
+      });
+    });
+  });
+
+  // The tally. A question counts once it has been opened, and stays counted.
+  const meter = document.querySelector<HTMLElement>('.faqp-meter');
+  const segs = meter ? [...meter.querySelectorAll<HTMLElement>('.fm-seg')] : [];
+  const num = meter?.querySelector<HTMLElement>('.fm-n');
+  const seen = new Set<number>();
+  const mark = (k: number) => {
+    if (seen.has(k) || !meter) return;
+    seen.add(k);
+    segs[k]?.classList.add('is-lit');
+    if (num) num.textContent = String(seen.size);
+    if (seen.size === folds.length) meter.classList.add('is-full');
+  };
+  folds.forEach((f, k) => {
+    if (f.open) mark(k);
+    f.addEventListener('toggle', () => { if (f.open) mark(k); });
+  });
+  if (still) meter?.classList.add('is-still');
+
+  // An answer rises as the reader opens it. The class goes on at the tap (a
+  // summary's click comes before the fold opens) and comes off once it has
+  // played, so a hash or a script opening a fold shows it plainly.
+  folds.forEach((f) => {
+    f.querySelector('summary')?.addEventListener('click', () => {
+      if (f.open || still) return;
+      f.classList.add('is-opening');
+      setTimeout(() => f.classList.remove('is-opening'), 1000);
+    });
+  });
+</script>
+
 <style>
   .faqp-text {
     padding: 8px 4px 0;
@@ -119,11 +182,126 @@ import WhyWintersCode from '../components/ui/WhyWintersCode.astro';
     margin: 0 auto;
   }
   .faqp {
-    padding: 24px 4px 24px;
+    padding: 14px 4px 24px;
     max-width: 760px;
     margin: 0 auto;
+    counter-reset: faq-q;
   }
-  @media (min-width: 740px) { .faqp { padding: 36px 4px 32px; } }
+  @media (min-width: 740px) { .faqp { padding: 18px 4px 32px; } }
+
+  /* ── S453: each question carries its number, Q.01 to Q.10 ── */
+  .faqp :global(.wfold) { position: relative; }
+  .faqp :global(.wfold-q) { grid-template-columns: auto 1fr 30px; }
+  .faqp :global(.wfold-q)::before {
+    counter-increment: faq-q;
+    content: "Q." counter(faq-q, decimal-leading-zero);
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--color-copper-bright);
+    min-width: 38px;
+    transition: color .2s ease;
+  }
+  .faqp :global(.wfold[open] .wfold-q)::before { color: var(--color-wc-green-bright, #6ee6bd); }
+
+  /* ── The tally: one segment per question, lit once it has been opened ── */
+  .faqp-meter { max-width: 760px; margin: 22px auto 0; padding: 0 4px; }
+  @media (min-width: 740px) { .faqp-meter { margin-top: 32px; } }
+  .fm-read {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin: 0 0 8px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--color-ash-500);
+  }
+  .fm-q { color: var(--color-copper-bright); }
+  .fm-n { color: #eef1ec; font-variant-numeric: tabular-nums; }
+  .fm-done { display: none; color: var(--color-wc-green-bright, #6ee6bd); }
+  .faqp-meter.is-full .fm-count { display: none; }
+  .faqp-meter.is-full .fm-done { display: inline; }
+  .fm-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .fm-seg {
+    height: 4px; border-radius: 2px;
+    background: rgba(221, 228, 230, 0.1);
+    position: relative;
+  }
+  .fm-seg::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(90deg, var(--color-copper), var(--color-wc-green));
+    transform: scaleX(0); transform-origin: left center;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fm-seg.is-lit::after { transform: scaleX(1); }
+  .faqp-meter.is-full .fm-seg::after { background: var(--color-wc-green); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The bar draws in left to right, segment by segment, after the hero. */
+    .faqp-meter.is-in:not(.is-instant) .fm-seg { animation: fm-seg 420ms cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--late, 0ms) + var(--k) * 45ms) both; }
+    .faqp-meter.is-in:not(.is-instant) .fm-read { animation: faq-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--late, 0ms) both; }
+    /* A lit segment flashes as it fills; all ten lit, the bar breathes once. */
+    .fm-seg.is-lit::after { animation: fm-lit 700ms ease-out both; }
+    .faqp-meter.is-full .fm-bar { animation: fm-full 1000ms ease-out both; }
+
+    /* Folds below the first screen are dealt in as each one arrives. */
+    .faqp :global(.wfold.is-in:not(.is-instant):not([data-onfirst])) { animation: faq-deal 620ms cubic-bezier(0.2, 1.1, 0.35, 1) calc(var(--late, 0ms) + var(--i) * 70ms) both; }
+    /* Every arriving fold, first screen included: its number stamps, a copper weld runs its top edge. */
+    .faqp :global(.wfold.is-in:not(.is-instant) .wfold-q)::before { animation: faq-stamp 460ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--late, 0ms) + var(--i) * 70ms + 200ms) both; }
+    .faqp :global(.wfold)::after {
+      content: ""; position: absolute; left: 14px; right: 14px; top: -1px; height: 1px; pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--color-copper-bright), #fff3df, var(--color-copper-bright), transparent);
+      transform: scaleX(0); opacity: 0;
+    }
+    .faqp :global(.wfold.is-in:not(.is-instant))::after { animation: faq-weld 760ms ease-out calc(var(--late, 0ms) + var(--i) * 70ms + 120ms) both; }
+
+    /* An answer rises as the reader opens it (is-opening is set on the tap,
+       before the fold opens, so the text never shows for a frame first); the
+       Why list ticks in line by line. Never on load: what is open at first
+       paint stays painted. */
+    .faqp :global(.wfold.is-opening .wfold-a > *) { animation: faq-open 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .faqp :global(.wfold.is-opening .why-list > li) { animation: faq-open 420ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(120ms + var(--li, 0) * 55ms) both; }
+    .faqp :global(.why-list > li:nth-child(2)) { --li: 1; } .faqp :global(.why-list > li:nth-child(3)) { --li: 2; }
+    .faqp :global(.why-list > li:nth-child(4)) { --li: 3; } .faqp :global(.why-list > li:nth-child(5)) { --li: 4; }
+    .faqp :global(.why-list > li:nth-child(6)) { --li: 5; } .faqp :global(.why-list > li:nth-child(7)) { --li: 6; }
+    .faqp :global(.why-list > li:nth-child(8)) { --li: 7; } .faqp :global(.why-list > li:nth-child(9)) { --li: 8; }
+  }
+  /* Armed and not yet arrived: below-the-fold folds wait unseen. Nothing on the
+     first screen is ever hidden, and nothing is hidden at all without the script. */
+  .faqp :global(.wfold[data-armed]:not(.is-in):not([data-onfirst])) { opacity: 0; }
+  .faqp :global(.wfold:has(:focus-visible)) { animation: none !important; opacity: 1 !important; }
+
+  @keyframes faq-deal {
+    from { opacity: 0; transform: translateY(18px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes faq-stamp {
+    0% { opacity: 0; transform: scale(1.7); color: #fff3df; }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes faq-weld {
+    0% { transform: scaleX(0); opacity: 0; }
+    15% { opacity: 1; }
+    60% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+  @keyframes faq-open {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes faq-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fm-seg {
+    from { transform: scaleY(0); opacity: 0; }
+    to { transform: scaleY(1); opacity: 1; }
+  }
+  @keyframes fm-lit {
+    0% { box-shadow: 0 0 0 0 rgba(110, 230, 189, 0); }
+    30% { box-shadow: 0 0 12px 1px rgba(110, 230, 189, 0.7); }
+    100% { box-shadow: 0 0 0 0 rgba(110, 230, 189, 0); }
+  }
+  @keyframes fm-full {
+    0%, 100% { filter: none; }
+    40% { filter: drop-shadow(0 0 8px rgba(110, 230, 189, 0.8)); }
+  }
   .faqp-list { display: grid; gap: 8px; }
   .faqp-item {
     background: var(--color-bg-card);

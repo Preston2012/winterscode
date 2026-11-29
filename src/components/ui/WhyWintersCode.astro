@@ -13,11 +13,15 @@ import { numberWord, builtDays, CLIENT_SITES } from '../../lib/counts';
 // S339, 2026-11-22 (Preston): counts come from the Wall's own data, so this
 // list says the same number the Wall shows the day a new site goes live.
 const count = numberWord(CLIENT_SITES.length, true);
+// S453: /faq counts these up as the list arrives; elsewhere they are plain text.
+interface Props { tally?: boolean }
+const { tally = false } = Astro.props;
+const g = builtDays('grand'), t = builtDays('taylor'), m = builtDays('makai');
 ---
 <ul class="wc-bullets why-list">
   <li><span><b>The work is live.</b> {count} client sites on the coast, each on its own domain and scored on a phone where you can check it yourself, on <a href="/wall">the Wall</a>.</span></li>
-  <li><span><b>Days, not months.</b> <a href="/work/grand-management">Grand Management</a>: 50 bilingual pages in {builtDays('grand')} business days. <a href="/work/us-survey-supply">US Survey Supply</a>: 42 pages in {builtDays('taylor')}. Makai Painting: {builtDays('makai')}.</span></li>
-  <li><span><b>Fast on every phone.</b> Every site I build scores 90 or better on Google's mobile test. The Coos County business sites I <a href="/insights/coos-county-website-audit">audited</a> averaged 61.</span></li>
+  <li><span><b>Days, not months.</b> <a href="/work/grand-management">Grand Management</a>: {tally ? <span class="why-n" data-tally="50">50</span> : 50} bilingual pages in {tally ? <span class="why-n" data-tally={g}>{g}</span> : g} business days. <a href="/work/us-survey-supply">US Survey Supply</a>: {tally ? <span class="why-n" data-tally="42">42</span> : 42} pages in {tally ? <span class="why-n" data-tally={t}>{t}</span> : t}. Makai Painting: {tally ? <span class="why-n" data-tally={m}>{m}</span> : m}.</span></li>
+  <li><span><b>Fast on every phone.</b> Every site I build scores {tally ? <span class="why-n" data-tally="90">90</span> : 90} or better on Google's mobile test. The Coos County business sites I <a href="/insights/coos-county-website-audit">audited</a> averaged {tally ? <span class="why-n" data-tally="61">61</span> : 61}.</span></li>
   <li><span><b>Checked before it ships.</b> Every build passes the same automated check before it goes live: speed, accessibility, security headers, every screen size from a small phone to a wide monitor.</span></li>
   <li><span><b>Hard to break, quick to fix.</b> Each client's code lives in its own private repository with offsite backups, and a bad change rolls back in seconds.</span></li>
   <li><span><b>A memory behind every build.</b> I built my own memory engine on top of Claude. Your decisions and notes stick, and every lesson from every build carries into yours.</span></li>
@@ -29,5 +33,7 @@ const count = numberWord(CLIENT_SITES.length, true);
 <style>
   .why-list { gap: 12px; color: var(--color-ash-300); }
   .why-list b { color: #eef1ec; font-weight: 600; }
+  /* Counted numbers hold their width so the line never reflows mid-count. */
+  .why-n { font-variant-numeric: tabular-nums; }
   .why-list a { color: var(--color-wc-green); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 </style>

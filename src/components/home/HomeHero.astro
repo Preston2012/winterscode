@@ -31,10 +31,12 @@
  */
 import { smsHref } from '../../lib/text-cta';
 import Arrow from '../ui/Arrow.astro';
+import { CLIENT_SITES } from '../../lib/counts';
 
 const sms = smsHref('/');
 const FACTS = [
-  { href: '/pricing', top: 'Sites from', big: '$1,750', bot: 'everything in' },
+  // S453: the first fact is the work, not the price (Preston: "we may be overly pushing the $1,750").
+  { href: '/work', top: 'Client sites', big: String(CLIENT_SITES.length), bot: 'live on the coast' },
   { href: '/services#sites', top: 'Builds starting at', big: '3', bot: 'business days' },
   { href: '/wall', top: "Google's phone test", big: '90+', bot: 'on every site' },
 ];
