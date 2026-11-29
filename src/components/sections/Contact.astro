@@ -36,7 +36,7 @@ const { headerKicker = 'Reach out', headerTitle, strip = false, policy = false }
 const sms = smsHref(Astro.url.pathname);
 ---
 
-<section class="closer wc-plate wc-rv" id="contact" aria-labelledby="closer-h">
+<section class="closer wc-plate wc-rv" id="contact" aria-labelledby="closer-h" data-inview="0.3">
   <div class="closer-glow" aria-hidden="true"></div>
   {strip ? (
     <h2 class="closer-h closer-h--sm" id="closer-h">Text or call.</h2>
@@ -51,7 +51,7 @@ const sms = smsHref(Astro.url.pathname);
   )}
 
   <div class="closer-keys" data-textbar-hide>
-    <a class="wc-btn wc-btn--primary closer-key" href={sms}>
+    <a class="wc-btn wc-btn--primary closer-key closer-text" href={sms}>
       <span class="closer-stack"><span class="closer-label">Text Preston</span>{' '}<span class="closer-num">{phoneDisplay}</span></span>
       <Arrow size={22} />
     </a>
@@ -88,6 +88,11 @@ const sms = smsHref(Astro.url.pathname);
     </details>
   )}
 </section>
+
+<script>
+  // S453: the closer's arrival is played by lib/in-view (data-inview above).
+  import '../../lib/in-view';
+</script>
 
 <style>
   .closer {
@@ -146,4 +151,75 @@ const sms = smsHref(Astro.url.pathname);
   .closer-policy[open] .closer-plus::after { transform: rotate(0deg); }
   .closer-policy ul { margin: 0; padding: 0 16px 16px 34px; display: grid; gap: 6px; font-size: 15px; line-height: 1.5; color: var(--color-ash-300); }
   .closer-policy strong { color: #eef1ec; font-weight: 600; }
+
+  /* S453 (Preston: "The last block should be animated. Pulsing button"). One
+     clock in reading order: the plate warms, the dot sets at 120ms, the
+     headline rises out of its cut from 220 and its copper phrase forges at
+     700, the line under it at 600, the keys at 820 and 900, the reply line at
+     1040, then Text rings at 1250 and keeps ringing every 4 seconds with its
+     arrow nudging forward. Armed by lib/in-view; on a page opened at its top
+     the head script arms it before first paint (html.wc-arm), with a 3 second
+     fail-safe. A closer the reader landed on shows finished; reduced motion
+     keeps all of it still. */
+  .closer-text { position: relative; }
+  .closer-text::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 rgba(95, 232, 181, 0.6);
+    pointer-events: none;
+  }
+  .closer[data-armed]:not(.is-in) :is(.wc-eyebrow, .closer-h, .closer-sub, .closer-key, .closer-reply, .closer-strip, .closer-quiet, .closer-policy) { opacity: 0; }
+  :global(.wc-arm) .closer:not(.is-in):not(.is-instant) :is(.wc-eyebrow, .closer-h, .closer-sub, .closer-key, .closer-reply, .closer-strip, .closer-quiet, .closer-policy) {
+    opacity: 0;
+    animation: closer-failsafe 1ms linear 3s forwards;
+  }
+  @keyframes closer-failsafe { to { opacity: 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .closer.is-in:not(.is-instant) .closer-glow { animation: closer-warm 1000ms ease-out both; }
+    .closer.is-in:not(.is-instant) .wc-eyebrow { animation: closer-brow 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+    .closer.is-in:not(.is-instant) .wc-eyebrow .wc-dot { animation: closer-dot 520ms cubic-bezier(0.3, 1.6, 0.5, 1) 120ms both; }
+    .closer.is-in:not(.is-instant) .closer-h { animation: closer-cut 680ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both; }
+    .closer.is-in:not(.is-instant) .closer-h .wc-cu { animation: closer-forge 1000ms ease-out 700ms both; }
+    .closer.is-in:not(.is-instant) .closer-sub { animation: closer-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both; }
+    .closer.is-in:not(.is-instant) .closer-key { animation: closer-key 560ms cubic-bezier(0.2, 1.2, 0.35, 1) 820ms both; }
+    .closer.is-in:not(.is-instant) .closer-key + .closer-key { animation-delay: 900ms; }
+    .closer.is-in:not(.is-instant) :is(.closer-reply, .closer-strip, .closer-quiet, .closer-policy) { animation: closer-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 1040ms both; }
+    /* The ring keeps going on every closer once it is there, landed or not. */
+    .closer.is-in .closer-text::after { animation: closer-ring 4s ease-out 1250ms infinite both; }
+    .closer.is-in .closer-text :global(.wc-arrow) { animation: closer-nudge 4s ease-in-out 1250ms infinite both; }
+    .closer.is-instant .closer-text::after, .closer.is-instant .closer-text :global(.wc-arrow) { animation-delay: 400ms; }
+  }
+  @keyframes closer-warm { from { opacity: 0.15; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+  @keyframes closer-brow { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  @keyframes closer-dot {
+    0% { transform: scale(0); }
+    60% { transform: scale(2.2); box-shadow: 0 0 0 3px rgba(211, 130, 60, 0.14), 0 0 16px 4px rgba(246, 165, 100, 0.6); }
+    100% { transform: none; }
+  }
+  @keyframes closer-cut {
+    from { opacity: 0; clip-path: inset(0 -6% 100% -6%); transform: translateY(0.45em); }
+    to { opacity: 1; clip-path: inset(-12% -6% -18% -6%); transform: none; }
+  }
+  @keyframes closer-forge {
+    0% { filter: brightness(1) saturate(1); }
+    30% { filter: brightness(1.8) saturate(1.45) drop-shadow(0 0 18px rgba(247, 165, 100, 0.6)); }
+    100% { filter: brightness(1) saturate(1); }
+  }
+  @keyframes closer-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes closer-key {
+    0% { opacity: 0; transform: translateY(22px); }
+    70% { opacity: 1; transform: translateY(-2px); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes closer-ring {
+    0% { box-shadow: 0 0 0 0 rgba(95, 232, 181, 0.7), 0 0 18px 2px rgba(95, 232, 181, 0.45); }
+    30%, 100% { box-shadow: 0 0 0 16px rgba(95, 232, 181, 0), 0 0 18px 2px rgba(95, 232, 181, 0); }
+  }
+  @keyframes closer-nudge {
+    0%, 22%, 100% { transform: none; }
+    8% { transform: translateX(5px); }
+    15% { transform: translateX(-1px); }
+  }
 </style>
