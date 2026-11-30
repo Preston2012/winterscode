@@ -156,6 +156,13 @@ const ctaLinks = [
   <MobileMenu />
   <Breadcrumbs items={crumbs} />
 
+  <!-- S453: the hero photo is the LCP on every service page, but it stays at
+       PageHero's default priority, not lcp. Measured on the gate host
+       (Lighthouse mobile, same hour, same pages): with fetchpriority high
+       custom-software scored 89 (LCP 3.3s), without it 92 to 93 (LCP 2.7s),
+       intro on or off. These photos run 50 to 90 KB; /services keeps lcp on
+       its 26 KB wash, where it measured 93. Why high priority costs here is
+       not pinned down; re-measure before changing it. -->
   <PageHero
     eyebrow={eyebrow}
     h1={h1}
@@ -166,7 +173,6 @@ const ctaLinks = [
     showcase={showcase}
     bgPosition={heroFocal}
     textPos={heroTextPos}
-    lcp
     intro
   />
 
