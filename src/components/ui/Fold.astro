@@ -9,10 +9,13 @@ interface Props {
   title: string; meta?: string; open?: boolean; group?: string; id?: string; tone?: 'dark' | 'paper';
   /** S453: watch this fold for arrival (lib/in-view), and its place in the set. */
   inview?: string; i?: number;
+  /** S453: play the shared arrival (dealt in, a copper weld on its top edge). The
+   *  page imports lib/in-view and keeps the clock (lib/hero-clock). /faq has its own. */
+  arrive?: boolean;
 }
-const { title, meta, open = false, group, id, tone = 'dark', inview, i } = Astro.props;
+const { title, meta, open = false, group, id, tone = 'dark', inview, i, arrive = false } = Astro.props;
 ---
-<details class:list={['wfold', `wfold--${tone}`]} open={open} name={group} id={id} data-inview={inview} style={i === undefined ? undefined : `--i:${i}`}>
+<details class:list={['wfold', `wfold--${tone}`, { 'wfold--arrive': arrive }]} open={open} name={group} id={id} data-inview={inview} style={i === undefined ? undefined : `--i:${i}`}>
   <summary class="wfold-q">
     <span class="wfold-t"><span>{title}</span>{meta && <><span class="sr-only">,</span>{' '}<span class="wfold-meta">{meta}</span></>}</span>
     <span class="wfold-x" aria-hidden="true"></span>
@@ -89,4 +92,28 @@ const { title, meta, open = false, group, id, tone = 'dark', inview, i } = Astro
   .wfold-a :global(p:last-child) { margin-bottom: 0; }
   @media (min-width: 740px) { .wfold-q { min-height: 62px; padding-left: 20px; font-size: 17.5px; } .wfold-a { padding: 0 20px 18px; } }
   @media (prefers-reduced-motion: reduce) { .wfold, .wfold-x, .wfold-x::before, .wfold-x::after { transition: none; } }
+
+  /* S453 arrival (opt-in, `arrive`). Below the first screen a fold is dealt in
+     when it arrives, staggered by its place in the set (--i); every arriving
+     fold, first screen included, gets a copper weld along its top edge. Armed
+     and not yet arrived, it waits unseen; without the script nothing hides. */
+  .wfold--arrive { position: relative; }
+  .wfold--arrive[data-armed]:not(.is-in):not([data-onfirst]) { opacity: 0; }
+  .wfold--arrive:has(:focus-visible) { animation: none !important; opacity: 1 !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wfold--arrive.is-in:not(.is-instant):not([data-onfirst]) { animation: wfold-deal 620ms cubic-bezier(0.2, 1.1, 0.35, 1) calc(var(--late, 0ms) + var(--i, 0) * 70ms) both; }
+    .wfold--arrive::after {
+      content: ''; position: absolute; left: 14px; right: 14px; top: -1px; height: 1px; pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--color-copper-bright), #fff3df, var(--color-copper-bright), transparent);
+      transform: scaleX(0); opacity: 0;
+    }
+    .wfold--arrive.is-in:not(.is-instant)::after { animation: wfold-weld 760ms ease-out calc(var(--late, 0ms) + var(--i, 0) * 70ms + 120ms) both; }
+  }
+  @keyframes wfold-deal { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+  @keyframes wfold-weld {
+    0% { transform: scaleX(0); opacity: 0; }
+    15% { opacity: 1; }
+    60% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
 </style>
