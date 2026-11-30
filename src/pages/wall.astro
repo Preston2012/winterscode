@@ -172,6 +172,7 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     sub="Deploys pushed, sites measured, slots open. Everything happening right now, on one page."
     sub2="Refreshes when you focus the tab. The numbers are real, the sources are linked."
     showStamp={false}
+    intro
   />
 
   <!-- S339 round 3: the hire box's button left (the closer at the foot carries
@@ -190,7 +191,7 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     </div>
 
     {/* MODULE 01. DEPLOYS */}
-    <article class="wall-mod wall-mod-wide" data-mod="deploys">
+    <article data-inview="0.15" class="wall-mod wall-mod-wide" data-mod="deploys">
       <header class="wall-mod-head">
         <h2 class="wall-mod-title">DEPLOYS</h2>
         <a class="wall-mod-source" href="https://github.com/Preston2012" target="_blank" rel="noopener">github ↗</a>
@@ -226,7 +227,7 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     </article>
 
     {/* MODULE 02. LIGHTHOUSE */}
-    <article class="wall-mod wall-mod-wide" data-mod="lighthouse">
+    <article data-inview="0.15" class="wall-mod wall-mod-wide" data-mod="lighthouse">
       <header class="wall-mod-head">
         <h2 class="wall-mod-title">LIGHTHOUSE</h2>
         <a class="wall-mod-source" href="https://pagespeed.web.dev/" target="_blank" rel="noopener">pagespeed ↗</a>
@@ -260,7 +261,7 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     </article>
 
     {/* MODULE 03. SECURITY */}
-    <article class="wall-mod" data-mod="security">
+    <article data-inview="0.15" class="wall-mod" data-mod="security">
       <header class="wall-mod-head">
         <h2 class="wall-mod-title">SECURITY</h2>
         <a class="wall-mod-source" href="https://developer.mozilla.org/en-US/observatory/analyze?host=winterscode.com" target="_blank" rel="noopener">observatory ↗</a>
@@ -285,7 +286,7 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     </article>
 
     {/* MODULE 04. CALENDAR */}
-    <article class="wall-mod" data-mod="calendar">
+    <article data-inview="0.15" class="wall-mod" data-mod="calendar">
       <header class="wall-mod-head">
         <h2 class="wall-mod-title">CALENDAR</h2>
         <span class="wall-mod-badge" data-mod-source={calendar.source}>{calendar.source}</span>
@@ -304,7 +305,7 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     </article>
 
     {/* MODULE 05. ACCEPTING */}
-    <article class="wall-mod" data-mod="accepting">
+    <article data-inview="0.15" class="wall-mod" data-mod="accepting">
       <header class="wall-mod-head">
         <h2 class="wall-mod-title">ACCEPTING</h2>
         <span class="wall-mod-badge wall-mod-badge-static">policy</span>
@@ -351,7 +352,7 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     </article>
 
     {/* MODULE 06. SPEED RECORD */}
-    <article class="wall-mod wall-mod-wide" data-mod="speed">
+    <article data-inview="0.15" class="wall-mod wall-mod-wide" data-mod="speed">
       <header class="wall-mod-head">
         <h2 class="wall-mod-title">RECENT BUILDS</h2>
         <span class="wall-mod-badge" data-mod-source={speed.source}>{speed.source}</span>
@@ -369,7 +370,10 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
       </div>
     </article>
 
-    {/* MODULE 07. ENGINE, folded and last: for builders, not a reason to hire */}
+    {/* MODULE 07. ENGINE, folded and last: for builders, not a reason to hire.
+        S453: not watched for arrival. Its rows sit in a closed fold, and the
+        frozen-page check found them held at their first frame there (WebKit)
+        or part way (Chrome); a fold the reader opens shows them as they are. */}
     <article class="wall-mod" data-mod="engine">
       <details class="wall-builders">
       <summary class="wall-mod-head wall-builders-head">
@@ -447,10 +451,23 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
         setText('[data-me-total]', total);
         setText('[data-me-label]', partial ? 'signed off' : 'signed off · 30d');
       }
-      function setText(sel, text) {
-        var el = document.querySelector(sel);
-        if (el && text !== undefined && text !== null) el.textContent = text;
+      // S453: a value the refresh changes flashes once (.wall-tick), so the
+      // page shows it is live. Not on a placeholder filling in, not with
+      // reduced motion. A count-up running on the same number stops when it
+      // sees this write (the page script below), so the live value wins.
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function put(el, text) {
+        if (!el || text === undefined || text === null) return;
+        text = String(text);
+        if (el.textContent === text) return;
+        var was = el.textContent;
+        el.textContent = text;
+        if (still || !was || was === '\u00b7' || was === '.') return;
+        el.classList.remove('wall-tick');
+        void el.offsetWidth;
+        el.classList.add('wall-tick');
       }
+      function setText(sel, text) { put(document.querySelector(sel), text); }
 
       function refresh() {
         var now = Date.now();
@@ -488,9 +505,9 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
               document.querySelectorAll('[data-lh-site]').forEach(function (tr) {
                 var q = lh[tr.getAttribute('data-lh-site')];
                 if (!Array.isArray(q) || q.length !== 4) return;
-                tr.querySelectorAll('[data-lh-i]').forEach(function (td) { td.textContent = q[Number(td.getAttribute('data-lh-i'))]; });
+                tr.querySelectorAll('[data-lh-i]').forEach(function (td) { put(td, q[Number(td.getAttribute('data-lh-i'))]); });
                 var avgEl = tr.querySelector('[data-lh-avg]');
-                if (avgEl) avgEl.textContent = Math.round(q.reduce(function (a, b) { return a + b; }, 0) / 4);
+                if (avgEl) put(avgEl, Math.round(q.reduce(function (a, b) { return a + b; }, 0) / 4));
               });
               setText('[data-lh-measured]', lh.measured);
             }
@@ -505,8 +522,8 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
                 if (!info || !info.grade) return;
                 var el = document.querySelector('[data-sec-grade-site="' + k + '"]');
                 if (!el) return;
-                el.textContent = typeof info.score === 'number' ? (info.grade + ' (' + info.score + ')') : info.grade;
                 el.className = 'wall-sec-pill wall-sec-tier-' + secTierOf(info.grade);
+                put(el, typeof info.score === 'number' ? (info.grade + ' (' + info.score + ')') : info.grade);
               });
               // Recount the summary line from what is now on the page.
               var pills = document.querySelectorAll('[data-sec-grade-site]');
@@ -543,37 +560,59 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
   </script>
 </BaseLayout>
 
-<style>
-  /* ─── S326: Text hire bar near the top ─── */
-  .wall-hire {
-    max-width: 1200px;
-    margin: 4px auto 0;
-    padding: 14px 16px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 20px;
-    background: var(--color-bg-card);
-    border: 1px solid var(--copper-hairline);
-    border-radius: var(--radius-card, 10px);
+<script>
+  import '../lib/in-view';
+  import { heroClock } from '../lib/hero-clock';
+  // S453 Wall motion (Preston 2026-11-29, the Wall after Services). The shop
+  // boots like a terminal on the hero's clock: each module rises, its title
+  // types on, a copper weld runs under its header, a LIVE badge blinks on, and
+  // its rows print top to bottom while their numbers count up from zero. A
+  // module already on screen when the page opens never fades and never
+  // recounts: its numbers are the first paint. Modules that arrive together
+  // are staggered among themselves.
+  heroClock(['.wall-grid'], { late: () => 900, stagger: '.wall-mod' });
+  const ROWS = '.wall-table tbody tr, .wall-zone, .wall-builds-row, .wall-stat-cell, .wall-sec-summary';
+  const TICKS = '[data-me-total], [data-deploys-30d], [data-lh-i], [data-lh-avg], [data-sec-summary], .wall-builds-days';
+  // Count a number up from zero, keeping what is around it ("10 of 10",
+  // "13d", "2,355"). It stops the moment anything else writes the element:
+  // the live refresh's value wins over the count.
+  function tick(el: HTMLElement, ms: number): void {
+    const m = (el.textContent ?? '').match(/^(\D*)([\d,]+)(.*)$/s);
+    if (!m) return;
+    const to = Number(m[2].replace(/,/g, ''));
+    if (!Number.isFinite(to) || to === 0) return;
+    const comma = m[2].includes(',');
+    const fmt = (n: number) => (comma ? n.toLocaleString('en-US') : String(n));
+    const t0 = performance.now();
+    let last = m[1] + fmt(0) + m[3];
+    el.textContent = last;
+    const step = (now: number) => {
+      if (el.textContent !== last) return;
+      const t = Math.min(1, (now - t0) / ms);
+      last = m[1] + fmt(Math.round(to * (1 - Math.pow(1 - t, 3)))) + m[3];
+      el.textContent = last;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
-  @media (min-width: 740px) { .wall-hire { padding: 16px 20px; } }
-  .wall-hire-text {
-    margin: 0;
-    flex: 1 1 280px;
-    font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--color-ash-300);
-  }
-  .wall-hire-em {
-    color: var(--color-ash-100);
-    font-family: var(--font-serif);
-    font-style: italic;
-  }
-  .wall-hire-btn { flex: none; touch-action: manipulation; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('.wall-mod[data-inview]').forEach((mod) => {
+    mod.addEventListener('wc:in', () => {
+      const rows = [...mod.querySelectorAll<HTMLElement>(ROWS)];
+      rows.forEach((r, k) => r.style.setProperty('--r', String(k)));
+      if (still || mod.classList.contains('is-instant') || mod.hasAttribute('data-onfirst')) return;
+      const late = parseFloat(mod.style.getPropertyValue('--late')) || 0;
+      const i = Number(mod.style.getPropertyValue('--i')) || 0;
+      mod.querySelectorAll<HTMLElement>(TICKS).forEach((el) => {
+        const row = el.closest<HTMLElement>(ROWS);
+        const k = row ? Math.max(0, rows.indexOf(row)) : 0;
+        setTimeout(() => tick(el, 700), late + i * 90 + 180 + k * 45);
+      });
+    });
+  });
+</script>
 
+<style>
   /* ─── S326: plain captions for owners ─── */
   .wall-cap {
     margin: 0;
@@ -797,14 +836,6 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     }
   }
 
-  .wall-mod-num {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--color-copper);
-    letter-spacing: 0.12em;
-    font-weight: 600;
-  }
-
   /* Source links: each module links out to its real provenance. */
   .wall-mod-source {
     /* 44px touch minimum (G-027), S245 site-wide sweep. Negative margin holds
@@ -831,24 +862,6 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
 
     .wall-mod-source:hover {
     color: var(--color-copper-bright);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }}
-  .wall-mod-sogn {
-    color: var(--color-wc-green);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .wall-mod-sogn:focus-visible {
-    color: var(--color-wc-green-bright);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  @media (hover: hover) {
-
-    .wall-mod-sogn:hover {
-    color: var(--color-wc-green-bright);
     text-decoration: underline;
     text-underline-offset: 2px;
   }}
@@ -1038,45 +1051,6 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
     font-weight: 600;
   }
 
-  .wall-grade {
-    font-family: var(--font-mono);
-    font-size: 36px;
-    font-weight: 700;
-    color: var(--color-ash-100);
-    line-height: 1;
-    letter-spacing: -0.04em;
-  }
-  @media (min-width: 740px) { .wall-grade { font-size: 44px; } }
-  .wall-grade-a,
-  .wall-grade-aplus { color: var(--color-wc-green); }
-  .wall-grade-b,
-  .wall-grade-bplus { color: var(--color-wc-green-bright); }
-  .wall-grade-c,
-  .wall-grade-cplus { color: var(--color-amber); }
-  .wall-grade-d,
-  .wall-grade-f { color: var(--color-copper); }
-
-  .wall-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .wall-list-ok {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--color-ash-300);
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .wall-list-icon {
-    color: var(--color-wc-green);
-    font-weight: 700;
-  }
-
   .wall-cta {
     /* 44px touch minimum (G-027), S245 site-wide sweep. Negative margin holds
        the original layout so the measured box is the tappable box. */
@@ -1183,4 +1157,40 @@ const updatedAt = initialData?.updated_at ?? new Date().toISOString();
   .wall-hire-line { margin: 18px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--color-ash-300); }
   .wall-hire-line span { color: #eef1ec; }
   .wall-hire-line a { color: var(--color-wc-green); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* S453 Wall motion. Armed and not yet arrived, a module waits unseen; on the
+     first screen, or without the script, nothing hides. */
+  .wall-mod[data-armed]:not(.is-in):not([data-onfirst]) { opacity: 0; }
+  .wall-mod:has(:focus-visible) { animation: none !important; opacity: 1 !important; }
+  .wall-mod-head::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--color-copper-bright), #fff3df, var(--color-copper-bright), transparent);
+    transform: scaleX(0); opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wall-mod.is-in:not(.is-instant):not([data-onfirst]) { animation: wall-boot 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--late, 0ms) + var(--i, 0) * 90ms) both; }
+    .wall-mod.is-in:not(.is-instant):not([data-onfirst]) .wall-mod-title { animation: wall-type 420ms steps(10, end) calc(var(--late, 0ms) + var(--i, 0) * 90ms + 120ms) both; }
+    .wall-mod.is-in:not(.is-instant) .wall-mod-head::after { animation: wall-weld 760ms ease-out calc(var(--late, 0ms) + var(--i, 0) * 90ms + 160ms) both; }
+    .wall-mod.is-in:not(.is-instant) .wall-mod-badge[data-mod-source="live"] { animation: wall-led 600ms linear calc(var(--late, 0ms) + var(--i, 0) * 90ms + 420ms) both; }
+    /* Rows print top to bottom (opacity only on table rows: WebKit does not move a <tr>). */
+    .wall-mod.is-in:not(.is-instant):not([data-onfirst]) .wall-table tbody tr { animation: wall-print-row 380ms ease-out calc(var(--late, 0ms) + var(--i, 0) * 90ms + 180ms + var(--r, 0) * 45ms) both; }
+    .wall-mod.is-in:not(.is-instant):not([data-onfirst]) :is(.wall-zone, .wall-builds-row, .wall-stat-cell, .wall-sec-summary) { animation: wall-print 380ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--late, 0ms) + var(--i, 0) * 90ms + 180ms + var(--r, 0) * 45ms) both; }
+    /* A value the live refresh just changed. */
+    .wall-tick { animation: wall-tick 1000ms ease-out; border-radius: 3px; }
+  }
+  @keyframes wall-boot { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes wall-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes wall-weld {
+    0% { transform: scaleX(0); opacity: 0; }
+    15% { opacity: 1; }
+    60% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+  @keyframes wall-led { 0% { opacity: 1; } 20% { opacity: 0.25; } 40% { opacity: 1; } 60% { opacity: 0.35; } 100% { opacity: 1; } }
+  @keyframes wall-print-row { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes wall-print { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+  @keyframes wall-tick {
+    0% { color: var(--color-wc-green-bright); text-shadow: 0 0 10px rgba(95, 232, 181, 0.65); background-color: rgba(77, 216, 168, 0.16); }
+    100% { background-color: rgba(77, 216, 168, 0); }
+  }
 </style>
