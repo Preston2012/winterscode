@@ -219,38 +219,45 @@ const navItems = [
   @media (prefers-reduced-motion: no-preference) {
     .ts-orbit { opacity: 1; animation: ts-orbit 14s linear infinite; }
     .ts-band { animation: ts-sheen 9s ease-in-out 1.3s infinite; }
-    /* The stamp, first page of a visit. S453 (Preston 2026-11-29: the first cut
-       played inside the page's own arrival and went unseen). The seal sits still
-       until the first screen has stopped moving; the script after the header adds
-       .wc-stamp then, so the stamp is the only thing in motion. Times run from that
-       moment: the seal lifts and turns, gathering a copper glow (to 490ms); hangs
-       (to 700ms); comes down hard (840ms); an impression ring and a fainter second
-       ring spread, sparks fly off the rim, a shine crosses the face; then the rim
-       light starts its laps. Rings, sparks and shine fill forwards, never both:
-       their first frames are visible, and a both fill shows them through any wait. */
-    :global(.wc-first) .ts-orbit { opacity: 0; animation: none; }
+    /* The stamp, first page of a visit. S453, Preston 2026-11-29: the first cut
+       played inside the page's own arrival and went unseen; the next one left
+       the seal dead still until its cue and then jumped into motion, which read
+       as broken. Now the rim light laps from page load as on every page, so the
+       seal is alive while it waits. The script after the header adds .wc-stamp
+       once the first screen has stopped moving, and the stamp is the one event.
+       Times from that moment: the seal settles a hair while a copper glow
+       gathers (to 180ms); lifts and turns, eased in so it never jolts (to
+       600ms); hangs (to 780ms); comes down hard (930ms). The rim light steps
+       aside as it lifts and is back once it settles; an impression ring and a
+       fainter second ring spread, sparks fly off the rim, a shine crosses the
+       face. Rings, sparks and shine fill forwards, never both: their first
+       frames are visible, and a both fill shows them through any wait. */
     :global(.wc-first) .ts-band { animation: none; }
-    :global(.wc-stamp) .topmark-logo { animation: ts-stamp 1400ms linear both; }
-    :global(.wc-stamp) .ts-glow { animation: ts-glow 1700ms ease-out both; }
-    :global(.wc-stamp) .ts-ink { animation: ts-ink 1000ms cubic-bezier(0.2, 0.7, 0.3, 1) 840ms forwards; }
-    :global(.wc-stamp) .ts-ink-2 { animation: ts-ink-2 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) 960ms forwards; }
-    :global(.wc-stamp) .ts-sparks span { animation: ts-spark 760ms cubic-bezier(0.15, 0.7, 0.3, 1) 840ms forwards; }
-    :global(.wc-stamp) .ts-band { animation: ts-sheen-now 720ms ease-in-out 920ms forwards, ts-sheen 9s ease-in-out 4.5s infinite; }
-    :global(.wc-stamp) .ts-orbit { animation: ts-orbit 14s linear 1.3s infinite, ts-fadein 700ms ease-out 1.3s both; }
+    :global(.wc-stamp) .topmark-logo { animation: ts-stamp 1500ms linear both; }
+    :global(.wc-stamp) .ts-glow { animation: ts-glow 1900ms ease-out both; }
+    :global(.wc-stamp) .ts-ink { animation: ts-ink 1000ms cubic-bezier(0.2, 0.7, 0.3, 1) 930ms forwards; }
+    :global(.wc-stamp) .ts-ink-2 { animation: ts-ink-2 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) 1050ms forwards; }
+    :global(.wc-stamp) .ts-sparks span { animation: ts-spark 760ms cubic-bezier(0.15, 0.7, 0.3, 1) 930ms forwards; }
+    :global(.wc-stamp) .ts-band { animation: ts-sheen-now 720ms ease-in-out 1010ms forwards, ts-sheen 9s ease-in-out 4.6s infinite; }
+    /* The fade rides the light's own spark and trail, not .ts-orbit, so the lap
+       it is on never restarts. */
+    :global(.wc-stamp) .ts-orbit::before, :global(.wc-stamp) .ts-orbit::after { animation: ts-orbit-dip 1500ms ease-in-out both; }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .topmark-brand:hover .ts-band { animation: ts-sheen-now 820ms ease-in-out both; }
     .topmark-brand:hover .ts-orbit { animation-duration: 3.5s; }
   }
   @keyframes ts-stamp {
-    0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
-    35% { transform: translateY(-3px) scale(1.38) rotate(-12deg); animation-timing-function: ease-in-out; }
-    50% { transform: translateY(-4px) scale(1.42) rotate(-14deg); animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5); }
-    60% { transform: scale(0.88) rotate(2deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
-    74% { transform: scale(1.06) rotate(-1deg); }
-    87% { transform: scale(0.98); }
+    0% { transform: none; animation-timing-function: ease-in-out; }
+    12% { transform: translateY(1px) scale(0.96); animation-timing-function: ease-in-out; }
+    40% { transform: translateY(-3px) scale(1.38) rotate(-12deg); animation-timing-function: ease-in-out; }
+    52% { transform: translateY(-4px) scale(1.42) rotate(-14deg); animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5); }
+    62% { transform: scale(0.88) rotate(2deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+    75% { transform: scale(1.06) rotate(-1deg); }
+    88% { transform: scale(0.98); }
     100% { transform: none; }
   }
+
   @keyframes ts-glow {
     0% { opacity: 0; transform: scale(0.7); }
     30% { opacity: 0.65; transform: scale(1); }
@@ -281,7 +288,7 @@ const navItems = [
     to { opacity: 1; transform: translateX(540%) rotate(18deg); }
   }
   @keyframes ts-orbit { to { transform: rotate(360deg); } }
-  @keyframes ts-fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ts-orbit-dip { 0% { opacity: 1; } 10% { opacity: 0; } 78% { opacity: 0; } 100% { opacity: 1; } }
   .topmark-text {
     display: grid;
     grid-template-columns: auto auto;
