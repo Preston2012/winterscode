@@ -18,13 +18,13 @@
 import { smsHref, telHref } from '../../lib/text-cta';
 
 const sms = smsHref(Astro.url.pathname);
-// S453 (Preston): on the homepage the bar's Text button rings every 4 seconds,
-// the same ring as the menu's Text button.
-const home = (Astro.url.pathname.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/') === '/';
+// S453 (Preston): the bar's Text button rings every 4 seconds, the same ring as
+// the menu's Text button, on every page (it was the homepage only; Preston
+// 2026-11-29: "isn't pulsing on any page but home").
 ---
 
 <div class="textbar is-hidden" data-textbar inert style="view-transition-name: wc-textbar">
-  <a href={sms} class:list={['textbar-text', { 'textbar-ring': home }]}>Text Preston</a>
+  <a href={sms} class="textbar-text textbar-ring">Text Preston</a>
   <a href={telHref} class="textbar-call">Call</a>
 </div>
 

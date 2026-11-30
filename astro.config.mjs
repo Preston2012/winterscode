@@ -84,7 +84,6 @@ const ROUTE_META = {
   '/pricing': { priority: 0.9, changefreq: 'monthly' },
   '/contact': { priority: 0.9, changefreq: 'monthly' },
   '/wall': { priority: 0.6, changefreq: 'daily' },
-  '/changelog': { priority: 0.5, changefreq: 'daily' },
   '/audit': { priority: 0.7, changefreq: 'monthly' },
   '/about': { priority: 0.7, changefreq: 'monthly' },
   '/process': { priority: 0.7, changefreq: 'monthly' },
@@ -169,7 +168,9 @@ export default defineConfig({
     // real interactive island worth that weight.
     mdx(),
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.includes('/chere/onboard'),
+      // S453 (Preston 2026-11-29: Google showed the changelog first for his name): the build log
+      // stays on the site for people and leaves the index (noindex in changelog.astro).
+      filter: (page) => !page.includes('/404') && !page.includes('/chere/onboard') && !page.includes('/changelog'),
       serialize: (item) => {
         const route = routeOf(item.url);
         return {

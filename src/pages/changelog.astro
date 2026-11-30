@@ -51,6 +51,7 @@ const REWORDS: [RegExp, string][] = [
   [/\bCTAs\b/g, 'buttons'],
   [/\bCTA\b/g, 'button'],
   [/\bmodules?\b/gi, 'file'],
+  [/the accordion jump test lives in the repo/i, 'the test that a tapped question stays put lives in the repo'],
 ];
 
 // One old subject used a W-7 banned word about the work. It stays in git
@@ -125,6 +126,7 @@ const lastDate = commits[0]?.date || '';
 <BaseLayout
   title="Changelog · What I've built · Winters Code"
   description="Every public commit to the Winters Code site in order, generated from git at build time. What I built, when I built it, and what changed."
+  noindex
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema([

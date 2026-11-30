@@ -207,11 +207,9 @@ const isPreviewDeploy = !!cfBranch && cfBranch !== prodBranch;
         }
       } catch (_) {}
       // S453: the seal is stamped on the first page of a visit, not every page.
+      // The header's script marks the visit stamped when the stamp actually plays.
       try {
-        if (!sessionStorage.getItem('wc-stamped')) {
-          document.documentElement.classList.add('wc-first');
-          sessionStorage.setItem('wc-stamped', '1');
-        }
+        if (!sessionStorage.getItem('wc-stamped')) document.documentElement.classList.add('wc-first');
       } catch (_) {}
     })();
     (function () {

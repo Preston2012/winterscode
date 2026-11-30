@@ -44,7 +44,10 @@ const navItems = [
   >
     <span class="topmark-seal">
       <img src="/wc-seal-96.webp" srcset="/wc-seal-96.webp 96w, /wc-seal-160.webp 160w, /wc-seal-256.webp 256w" sizes="52px" class="topmark-logo" width="52" height="52" decoding="async" alt="" aria-hidden="true" />
+      <span class="ts-glow" aria-hidden="true"></span>
       <span class="ts-ink" aria-hidden="true"></span>
+      <span class="ts-ink ts-ink-2" aria-hidden="true"></span>
+      <span class="ts-sparks" aria-hidden="true">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <span style={`--a:${a}deg`}></span>)}</span>
       <span class="ts-sheen" aria-hidden="true"><span class="ts-band"></span></span>
       <span class="ts-orbit" aria-hidden="true"></span>
     </span>
@@ -182,8 +185,17 @@ const navItems = [
      altered. The rim does not turn (its colours run brown to green, top to
      bottom, with the disc behind it); light moves over it instead. */
   .topmark-seal { position: relative; flex: 0 0 auto; display: block; border-radius: 50%; isolation: isolate; }
-  .ts-ink, .ts-sheen, .ts-orbit { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+  .ts-ink, .ts-sheen, .ts-orbit, .ts-glow, .ts-sparks { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
   .ts-ink { border: 2px solid var(--color-copper-bright); opacity: 0; }
+  .ts-ink-2 { border-width: 1px; border-color: rgba(255, 214, 170, 0.8); }
+  /* Behind the seal: the charge it gathers as it lifts, the flash as it lands. */
+  .ts-glow { z-index: -1; inset: -40%; background: radial-gradient(circle, rgba(255, 196, 140, 0.75), rgba(200, 128, 74, 0.35) 42%, rgba(200, 128, 74, 0) 70%); opacity: 0; }
+  /* Eight sparks thrown out from the rim on impact. */
+  .ts-sparks span {
+    position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
+    background: radial-gradient(circle, #fff6e6, rgba(255, 200, 150, 0.9) 55%, rgba(232, 160, 106, 0));
+    opacity: 0; transform: rotate(var(--a)) translateY(-22px);
+  }
   .ts-sheen { overflow: hidden; }
   .ts-band {
     position: absolute; top: -30%; bottom: -30%; left: -62%; width: 44%;
@@ -207,23 +219,56 @@ const navItems = [
   @media (prefers-reduced-motion: no-preference) {
     .ts-orbit { opacity: 1; animation: ts-orbit 14s linear infinite; }
     .ts-band { animation: ts-sheen 9s ease-in-out 1.3s infinite; }
-    :global(.wc-first) .topmark-logo { animation: ts-press 660ms cubic-bezier(0.2, 1.3, 0.4, 1) 150ms both; }
-    :global(.wc-first) .ts-ink { animation: ts-ink 900ms cubic-bezier(0.2, 0.7, 0.3, 1) 480ms both; }
-    :global(.wc-first) .ts-orbit { animation: ts-orbit 14s linear infinite, ts-fadein 600ms ease-out 900ms both; }
+    /* The stamp, first page of a visit. S453 (Preston 2026-11-29: the first cut
+       played inside the page's own arrival and went unseen). The seal sits still
+       until the first screen has stopped moving; the script after the header adds
+       .wc-stamp then, so the stamp is the only thing in motion. Times run from that
+       moment: the seal lifts and turns, gathering a copper glow (to 490ms); hangs
+       (to 700ms); comes down hard (840ms); an impression ring and a fainter second
+       ring spread, sparks fly off the rim, a shine crosses the face; then the rim
+       light starts its laps. Rings, sparks and shine fill forwards, never both:
+       their first frames are visible, and a both fill shows them through any wait. */
+    :global(.wc-first) .ts-orbit { opacity: 0; animation: none; }
+    :global(.wc-first) .ts-band { animation: none; }
+    :global(.wc-stamp) .topmark-logo { animation: ts-stamp 1400ms linear both; }
+    :global(.wc-stamp) .ts-glow { animation: ts-glow 1700ms ease-out both; }
+    :global(.wc-stamp) .ts-ink { animation: ts-ink 1000ms cubic-bezier(0.2, 0.7, 0.3, 1) 840ms forwards; }
+    :global(.wc-stamp) .ts-ink-2 { animation: ts-ink-2 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) 960ms forwards; }
+    :global(.wc-stamp) .ts-sparks span { animation: ts-spark 760ms cubic-bezier(0.15, 0.7, 0.3, 1) 840ms forwards; }
+    :global(.wc-stamp) .ts-band { animation: ts-sheen-now 720ms ease-in-out 920ms forwards, ts-sheen 9s ease-in-out 4.5s infinite; }
+    :global(.wc-stamp) .ts-orbit { animation: ts-orbit 14s linear 1.3s infinite, ts-fadein 700ms ease-out 1.3s both; }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .topmark-brand:hover .ts-band { animation: ts-sheen-now 820ms ease-in-out both; }
     .topmark-brand:hover .ts-orbit { animation-duration: 3.5s; }
   }
-  @keyframes ts-press {
-    0% { opacity: 0; transform: scale(1.65) rotate(-16deg); }
-    55% { opacity: 1; transform: scale(0.92) rotate(2deg); }
-    78% { transform: scale(1.03) rotate(-0.5deg); }
-    100% { opacity: 1; transform: none; }
+  @keyframes ts-stamp {
+    0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+    35% { transform: translateY(-3px) scale(1.38) rotate(-12deg); animation-timing-function: ease-in-out; }
+    50% { transform: translateY(-4px) scale(1.42) rotate(-14deg); animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5); }
+    60% { transform: scale(0.88) rotate(2deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+    74% { transform: scale(1.06) rotate(-1deg); }
+    87% { transform: scale(0.98); }
+    100% { transform: none; }
+  }
+  @keyframes ts-glow {
+    0% { opacity: 0; transform: scale(0.7); }
+    30% { opacity: 0.65; transform: scale(1); }
+    49% { opacity: 1; transform: scale(1.15); }
+    60% { opacity: 0.35; transform: scale(1.3); }
+    100% { opacity: 0; transform: scale(1.4); }
   }
   @keyframes ts-ink {
-    0% { opacity: 0.95; transform: scale(0.98); }
-    100% { opacity: 0; transform: scale(1.95); }
+    0% { opacity: 0.95; transform: scale(0.96); }
+    100% { opacity: 0; transform: scale(2.3); }
+  }
+  @keyframes ts-ink-2 {
+    0% { opacity: 0.7; transform: scale(0.96); }
+    100% { opacity: 0; transform: scale(3); }
+  }
+  @keyframes ts-spark {
+    0% { opacity: 1; transform: rotate(var(--a)) translateY(-22px) scale(1.2); }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(-46px) scale(0.4); }
   }
   @keyframes ts-sheen {
     0% { opacity: 0; transform: translateX(0) rotate(18deg); }
@@ -587,6 +632,61 @@ const navItems = [
   .topmark-menu-btn { min-width: 44px; min-height: 44px; padding: 10px 8px; margin: -10px -8px; }
 </style>
 
+
+<script is:inline type="module">
+  // S453: the seal's stamp cue. On the first page of a visit (html.wc-first, set in
+  // the head), wait until nothing on the first screen is still arriving: every
+  // finite animation in view has finished and the screen has held still for 250ms,
+  // no sooner than 1.4s and no later than 6s after the page opened. Then add
+  // .wc-stamp and only then mark the visit stamped, so a reader who leaves before
+  // it plays gets it on the next page. A tab opened in the background waits until
+  // it is shown.
+  (function () {
+    const html = document.documentElement;
+    if (!html.classList.contains('wc-first')) return;
+    const mark = () => { try { sessionStorage.setItem('wc-stamped', '1'); } catch (_) {} };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mark(); return; }
+    const seal = document.querySelector('.topmark-seal');
+    const MIN = 1400, CAP = 6000, QUIET = 250;
+    function go() {
+      if (document.hidden) {
+        document.addEventListener('visibilitychange', function shown() {
+          if (document.hidden) return;
+          document.removeEventListener('visibilitychange', shown);
+          setTimeout(go, 400);
+        });
+        return;
+      }
+      html.classList.add('wc-stamp');
+      mark();
+    }
+    if (!seal || typeof document.getAnimations !== 'function') { go(); return; }
+    function moving() {
+      const vh = innerHeight, out = [];
+      for (const a of document.getAnimations()) {
+        const el = a.effect && a.effect.target;
+        if (!el || seal.contains(el) || a.playState !== 'running') continue;
+        if (a.effect.getComputedTiming().activeDuration === Infinity) continue;
+        const r = el.getBoundingClientRect();
+        if (r.bottom <= 0 || r.top >= vh) continue;
+        out.push(a.finished.catch(() => {}));
+      }
+      return out;
+    }
+    function settle() {
+      const t = performance.now();
+      if (t >= CAP) return go();
+      const busy = moving();
+      if (busy.length) {
+        Promise.race([Promise.all(busy), new Promise((r) => setTimeout(r, CAP - t))]).then(() => setTimeout(settle, QUIET));
+        return;
+      }
+      if (t < MIN) { setTimeout(settle, MIN - t); return; }
+      go();
+    }
+    settle();
+  })();
+</script>
 
 <script is:inline type="module">
   // Workshop status pill. fetches /api/workshop after FCP, fills in the
