@@ -156,6 +156,13 @@ const ctaLinks = [
   <MobileMenu />
   <Breadcrumbs items={crumbs} />
 
+  <!-- S453: the hero photo is the LCP on every service page, but it stays at
+       PageHero's default priority, not lcp. Measured on the gate host
+       (Lighthouse mobile, same hour, same pages): with fetchpriority high
+       custom-software scored 89 (LCP 3.3s), without it 92 to 93 (LCP 2.7s),
+       intro on or off. These photos run 50 to 90 KB; /services keeps lcp on
+       its 26 KB wash, where it measured 93. Why high priority costs here is
+       not pinned down; re-measure before changing it. -->
   <PageHero
     eyebrow={eyebrow}
     h1={h1}
@@ -166,6 +173,7 @@ const ctaLinks = [
     showcase={showcase}
     bgPosition={heroFocal}
     textPos={heroTextPos}
+    intro
   />
 
   <!-- S339 round 3 (Preston 2026-11-21: fold, dedupe, cut numbers). The
@@ -173,7 +181,7 @@ const ctaLinks = [
        sections, the why and the questions fold, text still in the HTML for
        search. /services/web-design#why opens its fold. -->
   <section class="svc-intro" aria-label="Overview">
-    {intro.map((p) => <p class="svc-lead" set:html={p} />)}
+    {intro.map((p, k) => <p class="svc-lead" data-inview="0.15" data-late={820 + k * 120} set:html={p} />)}
     {figure && (
       <figure class="svc-figure">
         {figure.label && <span class="svc-figure-label">{figure.label}</span>}
@@ -198,7 +206,7 @@ const ctaLinks = [
     <h2 class="svc-sub-h" id="svc-incl-h">{includesTitle}</h2>
     <ul class="svc-spec wc-plate wc-rv">
       {includes.map((it) => (
-        <li class="svc-spec-i">
+        <li class="svc-spec-i" data-inview="0.3" data-late="1100">
           <span class="svc-spec-h"><span class="svc-spec-dot" aria-hidden="true"></span>{it.h}</span>
           <span class="svc-spec-b" set:html={it.body} />
         </li>
@@ -221,18 +229,18 @@ const ctaLinks = [
       <h2 class="svc-faq-h" id="svc-faq-h">Questions</h2>
       {/* S339 page pass: the named sections and the why join the answers,
           instead of a lone fold standing between the Text key and them. */}
-      {sections.map((sec) => (
-        <Fold title={sec.heading} group="svc-faq">
+      {sections.map((sec, k) => (
+        <Fold title={sec.heading} group="svc-faq" arrive inview="0.08" i={k}>
           {sec.body.map((para) => <p set:html={para} />)}
         </Fold>
       ))}
       {why.length > 0 && !whyLink && (
-        <Fold title={whyTitle} id="why" group="svc-faq">
+        <Fold title={whyTitle} id="why" group="svc-faq" arrive inview="0.08" i={sections.length}>
           {why.map((para) => <p set:html={para} />)}
         </Fold>
       )}
-      {faq.map((item, i) => (
-        <Fold title={item.q} group="svc-faq" open={i === 0 && sections.length === 0 && !(why.length > 0 && !whyLink)}>
+      {faq.map((item, j) => (
+        <Fold title={item.q} group="svc-faq" open={j === 0 && sections.length === 0 && !(why.length > 0 && !whyLink)} arrive inview="0.08" i={sections.length + (why.length > 0 && !whyLink ? 1 : 0) + j}>
           <p set:html={item.a} />
         </Fold>
       ))}
@@ -248,6 +256,19 @@ const ctaLinks = [
 
   <Contact />
 </BaseLayout>
+
+<script>
+  import '../../lib/in-view';
+  import { heroClock } from '../../lib/hero-clock';
+  // S453 service pages motion (Preston 2026-11-29, "services now"): the lead
+  // paragraphs in reading order on the hero's clock, each marking its
+  // highlights; the spec sheet's rivets press in row by row; the questions
+  // are dealt in. What is on screen when the page opens never fades. Rows and
+  // folds are watched one by one (a tall sheet watched whole left its first
+  // rows on screen and unseen, S453 frozen-page check), and the ones that
+  // arrive together are staggered among themselves.
+  heroClock(['.svc-intro', '.svc-incl', '.svc-faq'], { late: (el) => (el.matches('.wfold') ? 900 : 0), stagger: '.wfold, .svc-spec-i' });
+</script>
 
 <style>
   .svc-intro {
@@ -347,5 +368,36 @@ const ctaLinks = [
   }
 
   .svc-faq { margin-top: 0; }
+
+  /* S453: a marker band behind each highlight in the lead (low, so it never
+     reads as a link), the same band About uses. */
+  .svc-lead :global(:is(.hl-green, .hl-copper)) {
+    background-repeat: no-repeat; background-position: 0 100%; background-size: 100% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    padding: 0 2px; margin: 0 -2px; border-radius: 2px;
+  }
+  .svc-lead :global(.hl-green) { background-image: linear-gradient(transparent 48%, rgba(77, 216, 168, 0.16) 48%); }
+  .svc-lead :global(.hl-copper) { background-image: linear-gradient(transparent 48%, rgba(232, 160, 106, 0.18) 48%); }
+
+  /* S453 motion. Armed and not yet arrived, a lead paragraph or a spec row
+     waits unseen; on the first screen, or without the script, nothing hides. */
+  .svc-lead[data-armed]:not(.is-in):not([data-onfirst]) { opacity: 0; }
+  .svc-spec-i[data-armed]:not(.is-in):not([data-onfirst]) { opacity: 0; }
+  .svc-lead:has(:focus-visible), .svc-spec-i:has(:focus-visible) { animation: none !important; opacity: 1 !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .svc-lead.is-in:not(.is-instant):not([data-onfirst]) { animation: svc-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--late, 0ms) both; }
+    .svc-lead.is-in:not(.is-instant) :global(:is(.hl-green, .hl-copper)) { animation: svc-mark 720ms cubic-bezier(0.6, 0, 0.2, 1) calc(var(--late, 0ms) + 320ms) both; }
+    .svc-spec-i.is-in:not(.is-instant):not([data-onfirst]) { animation: svc-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--late, 0ms) + var(--i, 0) * 90ms) both; }
+    .svc-spec-i.is-in:not(.is-instant) .svc-spec-dot { animation: svc-rivet 520ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--late, 0ms) + var(--i, 0) * 90ms + 160ms) both; }
+  }
+  @keyframes svc-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes svc-mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+  /* From rest and back: a row on the first screen never shows a pre-state. */
+  @keyframes svc-rivet {
+    0% { transform: none; }
+    35% { transform: scale(1.7); box-shadow: 0 0 0 6px rgba(232, 160, 106, 0.3), 0 0 14px rgba(255, 190, 130, 0.85); }
+    65% { transform: scale(0.85); }
+    100% { transform: none; }
+  }
   .svc-faq-h { margin: 0 0 16px; font-family: var(--wc-display); font-weight: 500; font-size: clamp(30px, 4.6vw, 48px); line-height: 1.05; letter-spacing: -0.02em; color: #eef1ec; }
 </style>

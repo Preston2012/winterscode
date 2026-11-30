@@ -4,14 +4,19 @@
  * rivets joined by a copper line, the step name and one short line under
  * each. The order reads from the rail, so no numbers. Stacks on a phone,
  * runs across from 740px.
+ *
+ * S453 motion (opt-in, `motion`; the page imports lib/in-view and keeps the
+ * hero's clock with lib/hero-clock). A spark runs the rail from rivet to
+ * rivet and each rivet flashes as it arrives. Steps below the first screen
+ * rise into place on the same beat; steps already on screen never fade.
  */
 interface Step { title: string; body: string; meta?: string }
-interface Props { steps: Step[]; label?: string }
-const { steps, label = 'How it goes' } = Astro.props;
+interface Props { steps: Step[]; label?: string; motion?: boolean }
+const { steps, label = 'How it goes', motion = false } = Astro.props;
 ---
-<ol class:list={['wsteps', { 'wsteps--many': steps.length > 3 }]} aria-label={label}>
-  {steps.map((s) => (
-    <li class="wsteps-step">
+<ol class:list={['wsteps', { 'wsteps--many': steps.length > 3, 'wsteps--motion': motion }]} aria-label={label} data-inview={motion ? '0.4' : undefined} data-late={motion ? '1000' : undefined}>
+  {steps.map((s, i) => (
+    <li class="wsteps-step" style={motion ? `--s:${i}` : undefined}>
       <span class="wsteps-node" aria-hidden="true"></span>
       <span class="wsteps-t">{s.title}{s.meta && <>{' '}<span class="wsteps-m">{s.meta}</span></>}</span>
       <span class="wsteps-b">{s.body}</span>
@@ -44,5 +49,47 @@ const { steps, label = 'How it goes' } = Astro.props;
     .wsteps--many { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); row-gap: 26px; }
     .wsteps-step:not(:last-child)::before { left: 22px; right: -18px; top: 5.5px; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, rgba(216, 144, 90, 0.6), rgba(216, 144, 90, 0.2)); }
     .wsteps--many .wsteps-step:nth-child(3n)::before { display: none; }
+  }
+
+  /* S453 motion (opt-in). One beat per step (380ms): the step rises (below
+     the first screen only), its rivet flashes at +120ms, and the spark leaves
+     at +200ms to reach the next rivet as that one flashes. */
+  .wsteps--motion[data-armed]:not(.is-in):not([data-onfirst]) .wsteps-step { opacity: 0; }
+  .wsteps--motion .wsteps-step:not(:last-child)::after {
+    content: ''; position: absolute; left: 10.5px; top: 22px; bottom: 2px; width: 3px; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, rgba(255, 226, 190, 0), #fff1de 50%, rgba(255, 226, 190, 0)) no-repeat;
+    background-size: 100% 46%; border-radius: 2px; filter: drop-shadow(0 0 3px rgba(255, 190, 130, 0.9));
+  }
+  @media (min-width: 740px) {
+    .wsteps--motion .wsteps-step:not(:last-child)::after {
+      left: 22px; right: -18px; top: 4.5px; bottom: auto; width: auto; height: 3px;
+      background-image: linear-gradient(90deg, rgba(255, 226, 190, 0), #fff1de 50%, rgba(255, 226, 190, 0));
+      background-size: 46% 100%;
+    }
+    .wsteps--many.wsteps--motion .wsteps-step:nth-child(3n)::after { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wsteps--motion.is-in:not(.is-instant):not([data-onfirst]) .wsteps-step { animation: wsteps-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--late, 0ms) + var(--s) * 380ms) both; }
+    .wsteps--motion.is-in:not(.is-instant) .wsteps-node { animation: wsteps-rivet 560ms cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--late, 0ms) + var(--s) * 380ms + 120ms) both; }
+    .wsteps--motion.is-in:not(.is-instant) .wsteps-step:not(:last-child)::after { animation: wsteps-spark 300ms ease-in calc(var(--late, 0ms) + var(--s) * 380ms + 200ms) both; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 740px) {
+    .wsteps--motion.is-in:not(.is-instant) .wsteps-step:not(:last-child)::after { animation-name: wsteps-spark-x; }
+  }
+  @keyframes wsteps-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes wsteps-rivet {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.45); box-shadow: 0 0 0 6px rgba(232, 160, 106, 0.28), 0 0 18px rgba(255, 190, 130, 0.9); }
+    100% { transform: scale(1); }
+  }
+  @keyframes wsteps-spark {
+    0% { opacity: 0; background-position: 50% -70%; }
+    20%, 80% { opacity: 1; }
+    100% { opacity: 0; background-position: 50% 170%; }
+  }
+  @keyframes wsteps-spark-x {
+    0% { opacity: 0; background-position: -70% 50%; }
+    20%, 80% { opacity: 1; }
+    100% { opacity: 0; background-position: 170% 50%; }
   }
 </style>

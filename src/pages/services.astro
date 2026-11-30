@@ -53,10 +53,17 @@ const servicesLd = {
 
   <!-- S339 round 3 (Preston 2026-11-21: fold, dedupe, cut numbers, every word
        earns its place). Eight stacked sections became: the hero, the three
-       steps on a rail, one tab set (Sites, Apps, Care, Extras) and five
-       folded questions. The charter-captain opener and the "no agency
-       runaround" line are cut; the anchors #sites, #apps, #care and #addons
-       still land, each opening its tab. -->
+       steps on a rail, one tab set (Sites, Apps, Care, Left out) and the
+       folded questions; the anchors #sites, #apps, #care and #addons still
+       land, each opening its tab. The S339 copy audit (#57, Preston
+       2026-11-22: the words were solid, the overhaul was for layout) brought
+       the original wording back inside this layout, the charter-captain
+       opener and the "no agency runaround" line with it. Preston 2026-11-29
+       cut the runaround line (it knocks competitors, the house rule) and
+       turned "SOW" into "a written scope" wherever a reader meets it.
+       S453 motion: the hero arrives (intro) and the page follows on its clock
+       (lib/hero-clock): the lead lines in reading order, a spark along the
+       steps' rail, the tab plates stamped in, the folds dealt. -->
   <PageHero
     eyebrow="Services · The Menu"
     h1="What I'm hired for."
@@ -64,21 +71,23 @@ const servicesLd = {
     sub2="Custom code. Built by the person you call."
     bgImage="/photo/local/services-coast-wash"
     bgOpacity={0.4}
+    lcp
+    intro
   />
 
   <section class="sv-how wc-plate" aria-labelledby="sv-how-h">
-    <p class="sv-p sv-p--lead">Every build starts with a question. <b>What story does this site need to tell?</b></p>
-    <p class="sv-p">For a charter captain, that might be "here's the boat, here's the dock, book a trip." For an agency, it's a full narrative arc. I figure out which one fits your business, then build to it. Top to bottom, every section earns its place.</p>
-    <h2 class="sv-how-h" id="sv-how-h">How it goes</h2>
-    <Steps steps={[
+    <p class="sv-p sv-p--lead" data-inview="0.3" data-late="820">Every build starts with a question. <b>What story does this site need to tell?</b></p>
+    <p class="sv-p" data-inview="0.2" data-late="920">For a charter captain, that might be "here's the boat, here's the dock, book a trip." For an agency, it's a full narrative arc. I figure out which one fits your business, then build to it. Top to bottom, every section earns its place.</p>
+    <h2 class="sv-how-h" id="sv-how-h" data-inview="0.5" data-late="980">How it goes</h2>
+    <Steps motion steps={[
       { title: 'A text + a consult', body: 'No cost, no pitch deck.' },
-      { title: 'SOW + 50%', body: 'Locks scope and the start date.' },
+      { title: 'A written scope + 50%', body: 'Locks scope and the start date.' },
       { title: 'Live in days', body: 'Starting at 3 business days, final 50% on launch.' },
     ]} />
-    <p class="sv-p">No agency runaround. No "we'll get back to you next quarter."</p>
   </section>
 
   <Tabs
+    motion
     label="What's on the menu"
     tabs={[
       { id: 'sites', label: 'Sites', sub: 'Everything in', icon: 'web' },
@@ -92,7 +101,7 @@ const servicesLd = {
       <p class="sv-p">Custom code, custom design, mobile-first. Built for your business, not stamped from a template.</p>
       <p class="sv-p">One number, everything below included. Bigger jobs cost more and I tell you that up front, but the floor is a real, finished website, not a demo you keep buying pieces of. Prices and terms are on <a href="/pricing">pricing</a>.</p>
       <div class="sv-folds">
-        <Fold title="Your website" group="sv-sites">
+        <Fold title="Your website" group="sv-sites" arrive inview="0.3" i={0}>
           <ul class="wc-bullets">
             <li>A custom site made for your business, not a template with your name dropped in.</li>
             <li>The pages you actually need: home, about, your services or work, and contact.</li>
@@ -105,10 +114,10 @@ const servicesLd = {
             <li>Looks right on every phone, tablet, and computer. I keep tuning it until you're happy with it.</li>
           </ul>
         </Fold>
-        <Fold title="Your brand" group="sv-sites">
+        <Fold title="Your brand" group="sv-sites" arrive inview="0.3" i={1}>
           <p>A logo and brand identity if you don't have one yet. I create it as part of the project, because I can't do the site right without it. You get real vector files you can put on signs, shirts, business cards, and print, not just the website. I do the whole thing, start to finish.</p>
         </Fold>
-        <Fold title="Getting found" group="sv-sites">
+        <Fold title="Getting found" group="sv-sites" arrive inview="0.3" i={2}>
           <ul class="wc-bullets">
             <li>Built to load fast on a phone and scored live on Google's own test. In my audit, the local sites Google could score averaged 61 out of 100 on a phone. Every one I build is on <a href="/wall">the Wall</a>.</li>
             <li>Set up in Google Search Console, with your sitemap submitted.</li>
@@ -118,7 +127,7 @@ const servicesLd = {
             <li>Your socials wired right into the site.</li>
           </ul>
         </Fold>
-        <Fold title="Safe and yours" group="sv-sites">
+        <Fold title="Safe and yours" group="sv-sites" arrive inview="0.3" i={3}>
           <ul class="wc-bullets">
             <li>Real security baked in from the start: HTTPS, a hardened setup, and spam-protected forms. Not bolt-on plugins you have to babysit.</li>
             <li>No monthly plugin licenses, no being tied to whoever made it.</li>
@@ -168,17 +177,17 @@ const servicesLd = {
   <section class="sv-faq" id="faq" aria-labelledby="sv-faq-h">
     <p class="wc-eyebrow"><span class="wc-dot" aria-hidden="true"></span>Questions</p>
     <h2 class="wc-h2 sv-faq-h" id="sv-faq-h">Cost, care <span class="wc-soft">and content.</span></h2>
-    <Fold title="How much does this cost?" group="sv-faq" open>
+    <Fold title="How much does this cost?" group="sv-faq" open arrive inview="0.08" i={0}>
       <p>One price, everything in. Most local business sites start at <strong>$1,750</strong>, with the pages, the words, real photos, branding, a site built to load fast on a phone, and security all included, and it's yours to keep.</p>
       <p><em>Free consult and a written quote that holds for 14 days. Bigger jobs cost more, and I tell you up front.</em> The full picture is on <a href="/pricing">pricing</a>.</p>
     </Fold>
-    <Fold title="Why Winters Code?" group="sv-faq">
+    <Fold title="Why Winters Code?" group="sv-faq" arrive inview="0.08" i={1}>
       <WhyWintersCode />
     </Fold>
-    <Fold title="Do you maintain it after?" group="sv-faq">
+    <Fold title="Do you maintain it after?" group="sv-faq" arrive inview="0.08" i={2}>
       <p>Yes, and it's optional. Monthly plans <strong>starting at $75/mo</strong>. Pro plans start at $250. Hosting, SSL, daily backups, security patches, content edits. The site stays alive, the phone number stays the same, the person who built it is the person who maintains it. <em>You text a real person, not a ticket queue.</em></p>
     </Fold>
-    <Fold title="What if I don't have content yet?" group="sv-faq">
+    <Fold title="What if I don't have content yet?" group="sv-faq" arrive inview="0.08" i={3}>
       <p>I do most of the lift. Usually <strong>80/20 your way</strong>. Start with a text about what you have and what you need. If you would rather write it all out, there is a 2-page questionnaire (<a href="/questionnaire.pdf">one-tap download</a>), but it is optional and never a gate before we talk. No photos or copy yet? I can shoot the photos and draft the copy, you edit.</p>
     </Fold>
   </section>
@@ -186,8 +195,18 @@ const servicesLd = {
   <Contact />
 </BaseLayout>
 
+<script>
+  import '../lib/in-view';
+  import { heroClock } from '../lib/hero-clock';
+  // S453 Services motion (Preston 2026-11-29, "services now"). Folds without
+  // their own data-late wait for the tab row above them (820) and land after it.
+  heroClock(['.sv-how', '.wtabs', '.sv-faq'], { late: (el) => (el.matches('.wfold') ? 900 : 0), stagger: '.wfold' });
+</script>
+
 <style>
   .sv-how { margin-top: 8px; padding: 24px 20px; }
+  /* S453: the label had no room above it after the opener (0 against 12px). */
+  .sv-how .sv-p + .sv-how-h { margin-top: 26px; }
   .sv-how-h { margin: 0 0 18px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ash-300); }
   @media (min-width: 740px) { .sv-how { padding: 28px 32px; } }
 
@@ -216,4 +235,12 @@ const servicesLd = {
 
   .sv-faq { margin-top: 48px; }
   .sv-faq-h { margin-bottom: 20px; }
+
+  /* S453 motion. Lines already on screen when the page opens never fade. */
+  .sv-how [data-armed]:not(.is-in):not([data-onfirst]):not(.wsteps) { opacity: 0; }
+  .sv-how :is(p, h2):has(:focus-visible) { animation: none !important; opacity: 1 !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sv-how :is(p, h2).is-in:not(.is-instant):not([data-onfirst]) { animation: sv-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--late, 0ms) both; }
+  }
+  @keyframes sv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 </style>
