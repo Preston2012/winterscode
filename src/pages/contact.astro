@@ -40,6 +40,8 @@ const sms = smsHref(Astro.url.pathname);
     bgImage="/photo/local/contact-sunset-wash"
     bgOpacity={0.44}
     showStamp={false}
+    lcp
+    intro
   />
 
   <Divider label="01" />
@@ -50,7 +52,7 @@ const sms = smsHref(Astro.url.pathname);
 
   <!-- ─────────── Section 02 · The brief form, collapsed ─────────── -->
   <section class="ct-form-wrap" aria-labelledby="ct-form-h">
-    <details class="ct-form-fold" data-ct-fold>
+    <details class="ct-form-fold" data-ct-fold data-inview="0.3">
     <summary class="ct-form-summary">
       <span class="ct-form-summary-k">Rather write it out?</span>
       <h2 class="ct-form-h" id="ct-form-h">Send a brief.</h2>
@@ -185,12 +187,12 @@ const sms = smsHref(Astro.url.pathname);
 
   <!-- ─────────── Section 03 · Quick FAQ ─────────── -->
   <section class="ct-faq" aria-labelledby="ct-faq-h">
-    <header class="ct-block-head">
+    <header class="ct-block-head" data-inview="0.5">
       <h2 class="ct-block-h" id="ct-faq-h">Timing and openings.</h2>
     </header>
 
     <dl class="ct-faq-list">
-      <div class="ct-faq-item">
+      <div class="ct-faq-item" data-inview="0.3">
         <dt class="ct-faq-q">How long until you can start?</dt>
         <dd class="ct-faq-a">
           Your quote sets the start date, based on what is already on my
@@ -198,7 +200,7 @@ const sms = smsHref(Astro.url.pathname);
           honest.
         </dd>
       </div>
-      <div class="ct-faq-item">
+      <div class="ct-faq-item" data-inview="0.3">
         <dt class="ct-faq-q">What if I don't know what I need yet?</dt>
         <dd class="ct-faq-a">
           That's what the consult is for. Tell me what's broken or what
@@ -206,7 +208,7 @@ const sms = smsHref(Astro.url.pathname);
           it. No charge.
         </dd>
       </div>
-      <div class="ct-faq-item">
+      <div class="ct-faq-item" data-inview="0.3">
         <dt class="ct-faq-q">Are you taking new clients?</dt>
         <dd class="ct-faq-a">
           Yes, with the 3-build parallel cap. If I'm full, you'll get a real waitlist date, not a vague
@@ -220,7 +222,7 @@ const sms = smsHref(Astro.url.pathname);
 
   <!-- ─────────── Section 04 · Consult policy (below the FAQ, S339 HONE-SPEC) (geo-aware), collapsed ─────────── -->
   <section class="ct-policy" aria-labelledby="ct-policy-h">
-    <details class="ct-policy-fold">
+    <details class="ct-policy-fold" data-inview="0.3">
     <summary class="ct-block-head ct-policy-summary">
       <h2 class="ct-block-h" id="ct-policy-h">Consult policy.</h2>
       <span class="ct-block-sub">Where I show up, what it costs, why it works that way.</span>
@@ -296,6 +298,32 @@ const sms = smsHref(Astro.url.pathname);
     </details>
   </section>
 </BaseLayout>
+
+<script>
+  import '../lib/in-view';
+  import { heroClock } from '../lib/hero-clock';
+  // S453 Contact, the light pass (Preston 2026-11-30, "Kk go"). The hero
+  // arrives and the page follows on its clock: the brief's fold, the timing
+  // questions in order, the consult policy's fold. Opening a fold unfolds
+  // its contents top to bottom; is-opening goes on at the tap, before the
+  // fold opens, so nothing shows for a frame first. Never on load.
+  heroClock(['.ct-form-wrap', '.ct-faq', '.ct-policy'], { late: () => 900, stagger: '.ct-faq-item' });
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const parts: Array<[string, string]> = [
+    ['.ct-form-fold', '.ct-form-head, .ct-field, .ct-turnstile, .ct-actions, .ct-form-trust'],
+    ['.ct-policy-fold', '.ct-policy-row, .ct-policy-foot, .ct-policy-geo'],
+  ];
+  parts.forEach(([foldSel, kids]) => {
+    const fold = document.querySelector<HTMLDetailsElement>(foldSel);
+    if (!fold || still) return;
+    fold.querySelectorAll<HTMLElement>(kids).forEach((el, k) => el.style.setProperty('--k', String(k)));
+    fold.querySelector('summary')?.addEventListener('click', () => {
+      if (fold.open) return;
+      fold.classList.add('is-opening');
+      setTimeout(() => fold.classList.remove('is-opening'), 1400);
+    });
+  });
+</script>
 
 <script is:inline>
   (function () {
@@ -395,18 +423,15 @@ const sms = smsHref(Astro.url.pathname);
         const geoText = document.querySelector('[data-ct-geo-text]');
         const rows = document.querySelectorAll('[data-tier]');
 
-        let tier = 'outside';
-        if (country === 'US') {
-          // We can't get state from cdn-cgi/trace, but Cloudflare's CF-IPCity
-          // header would tell us. Lacking that on client, default to
-          // "elsewhere in Oregon or outside Oregon", we err toward the
-          // "Elsewhere in Oregon" tier for US visitors since most prospects
-          // here will be Oregon-coast locals visiting the site.
-          tier = 'oregon';
+        // S453: the trace gives the country, not the state or town, so a US
+        // visitor gets no row picked for them (the line below asks for their
+        // town); a visitor from outside the US gets the video-only row. The
+        // old "oregon" tier matched no row since the zones were redrawn.
+        if (country && country !== 'US') {
+          rows.forEach((r) => {
+            if (r.getAttribute('data-tier') === 'outside') r.classList.add('ct-policy-row--active');
+          });
         }
-        rows.forEach((r) => {
-          if (r.getAttribute('data-tier') === tier) r.classList.add('ct-policy-row--active');
-        });
         if (geoEl && geoText) {
           if (country === 'US') {
             geoText.textContent =
@@ -824,4 +849,16 @@ const sms = smsHref(Astro.url.pathname);
     margin: 0;
   }
   @media (min-width: 740px) { .ct-faq-a { font-size: 15px; } }
+
+  /* S453 motion. Armed and not yet arrived, a piece waits unseen; on the
+     first screen, or without the script, nothing hides. */
+  :is(.ct-faq [data-inview], .ct-form-fold, .ct-policy-fold)[data-armed]:not(.is-in):not([data-onfirst]) { opacity: 0; }
+  :is(.ct-faq-item, .ct-form-fold, .ct-policy-fold):has(:focus-visible) { animation: none !important; opacity: 1 !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.ct-faq [data-inview], .ct-form-fold, .ct-policy-fold).is-in:not(.is-instant):not([data-onfirst]) { animation: ct-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--late, 0ms) + var(--i, 0) * 80ms) both; }
+    .ct-form-fold.is-opening :is(.ct-form-head, .ct-field, .ct-turnstile, .ct-actions, .ct-form-trust),
+    .ct-policy-fold.is-opening :is(.ct-policy-row, .ct-policy-foot, .ct-policy-geo) { animation: ct-open 420ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k, 0) * 45ms) both; }
+  }
+  @keyframes ct-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes ct-open { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 </style>
