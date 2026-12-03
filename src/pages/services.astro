@@ -174,6 +174,38 @@ const servicesLd = {
     </div>
   </Tabs>
 
+  <!-- S463 (Preston 2026-12-03): account security lockdowns, launched that day
+       on Facebook. Three offers, so the three tier cards the Apps panel uses. -->
+  <section class="sv-sec" id="security" aria-labelledby="sv-sec-h">
+    <p class="wc-eyebrow"><span class="wc-dot" aria-hidden="true"></span>Account security</p>
+    <h2 class="wc-h2 sv-sec-h" id="sv-sec-h">Your email is <span class="wc-soft">the master key.</span></h2>
+    <div class="sv-how wc-plate">
+      <p class="sv-p sv-p--lead">AI now guesses passwords from what's public about you: your dog's name, your kid's birthday, your boat, your hometown. Thousands of guesses, without getting tired.</p>
+      <p class="sv-p">Whoever gets into your email can reset your bank, your Facebook page, your domain and your payment account, one reset link at a time. A code sent by text is only as strong as the phone account behind it. I set up the protection CISA and NIST recommend for small businesses, with you, in person in Bandon or by video anywhere on the South Coast. <strong>You type every password. I never see them or keep them.</strong></p>
+      <div class="sv-folds">
+        <Fold title="What I set up with you" group="sv-sec">
+          <ul class="wc-bullets">
+            <li>A password manager, with your important accounts moved to long, unique passwords.</li>
+            <li>Passkeys or app-based 2-step login on email, banking, social and domain accounts, replacing text message codes where you can.</li>
+            <li>A breach check on your email addresses, and every exposed password changed.</li>
+            <li>A carrier PIN on your phone line, so moving your number to someone else's SIM takes more than a phone call.</li>
+            <li>A recovery chain check: I map which account can reset which, find the weak link that opens everything, and close it.</li>
+            <li>Advanced protection switched on wherever it's offered: Apple, Google, Microsoft, Samsung, your bank and your carrier.</li>
+            <li>Your phone and computer locked down: updates current, storage encrypted, screen lock set, lost device tracking on.</li>
+            <li>Recovery codes saved somewhere safe, and a one-page plan for if something ever does go wrong.</li>
+          </ul>
+        </Fold>
+      </div>
+      <div class="sv-tiers">
+        <div class="sv-tier"><p class="sv-tier-h">Personal lockdown</p><p class="sv-tier-t"><span class="wc-cu">$250</span></p><ul class="wc-bullets"><li>Up to 6 accounts: your email, phone, bank and social</li><li>Advanced protection switched on</li><li>Up to 2 personal devices locked down and tuned</li></ul></div>
+        <div class="sv-tier"><p class="sv-tier-h">Business lockdown</p><p class="sv-tier-t"><span class="wc-cu">$750</span></p><ul class="wc-bullets"><li>The owner's personal lockdown included</li><li>The owner and up to 5 people</li><li>Shared logins moved into a business password manager</li><li>Admin accounts and your domain locked down</li><li>A checklist for when someone leaves</li></ul></div>
+        <div class="sv-tier"><p class="sv-tier-h">Exposure add-on</p><p class="sv-tier-t"><span class="wc-cu">$150</span></p><ul class="wc-bullets"><li>Personal data settings closed across your accounts, phone and apps</li><li>Your name taken off the data broker lists I can reach</li><li>Less of you online for a machine to guess from</li></ul></div>
+      </div>
+      <p class="sv-note">The business lockdown is built for a standard small business setup. Bigger teams or more complex systems get a straight quote first.</p>
+      <TextCta label="Text me about a lockdown" links={[{ href: '/pricing', label: 'See pricing' }]} />
+    </div>
+  </section>
+
   <section class="sv-faq" id="faq" aria-labelledby="sv-faq-h">
     <p class="wc-eyebrow"><span class="wc-dot" aria-hidden="true"></span>Questions</p>
     <h2 class="wc-h2 sv-faq-h" id="sv-faq-h">Cost, care <span class="wc-soft">and content.</span></h2>
@@ -233,6 +265,9 @@ const servicesLd = {
     .sv-tiers--2 { grid-template-columns: 1fr 1fr; }
   }
 
+  .sv-sec { margin-top: 48px; }
+  .sv-sec-h { margin-bottom: 20px; }
+  .sv-sec .sv-tiers { margin-top: 20px; }
   .sv-faq { margin-top: 48px; }
   .sv-faq-h { margin-bottom: 20px; }
 
