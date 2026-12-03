@@ -105,6 +105,14 @@ export const services: ServiceEntry[] = [
       'Core Web Vitals, Lighthouse, and the on-page basics done right. The speed and security most Coos County sites are missing.',
     serviceType: 'Website speed and performance optimization',
   },
+  {
+    slug: 'account-security',
+    name: 'Account Security',
+    shortLabel: 'Account Security',
+    blurb:
+      'Account lockdowns for owners and small teams: password manager, passkeys, carrier PIN and a recovery chain check. From $250.',
+    serviceType: 'Account security and password protection',
+  },
 ];
 
 export const serviceBySlug = (slug: string): ServiceEntry | undefined =>

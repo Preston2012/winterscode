@@ -49,6 +49,8 @@ interface Props {
   areaName?: string;
   /** Override the Service schema name (e.g. "App Development in Bandon, OR"). */
   schemaName?: string;
+  /** Fixed-price offers published in the Service schema. */
+  offers?: { name: string; price: number }[];
   intro: string[];
   /** Optional labeled figure shown under the intro (e.g. concept builds). */
   figure?: {
@@ -100,6 +102,7 @@ const {
   breadcrumb,
   areaName,
   schemaName,
+  offers,
   intro,
   figure,
   includesTitle = "What's included",
@@ -125,6 +128,7 @@ const serviceLd = serviceSchema({
   description,
   path,
   areaName,
+  offers,
 });
 const crumbs = breadcrumb ?? [
   { name: 'Home', path: '/' },

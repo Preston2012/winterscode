@@ -39,8 +39,8 @@ const servicesLd = {
 ---
 
 <BaseLayout
-  title="Services · Websites, Apps & Care Plans · Winters Code"
-  description={`Websites, apps, custom software, AI automation, site speed and branding for Oregon coast businesses. ${numberWord(services.length, true)} services, one builder, one price with everything in.`}
+  title="Services · Websites, Apps, Account Security & Care · Winters Code"
+  description={`Websites, apps, custom software, AI automation, account security, site speed and branding for Oregon coast businesses. ${numberWord(services.length, true)} services, one builder, one price with everything in.`}
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
@@ -202,7 +202,7 @@ const servicesLd = {
         <div class="sv-tier"><p class="sv-tier-h">Exposure add-on</p><p class="sv-tier-t"><span class="wc-cu">$150</span></p><ul class="wc-bullets"><li>Personal data settings closed across your accounts, phone and apps</li><li>Your name taken off the data broker lists I can reach</li><li>Less of you online for a machine to guess from</li></ul></div>
       </div>
       <p class="sv-note">The business lockdown is built for a standard small business setup. Bigger teams or more complex systems get a straight quote first.</p>
-      <TextCta label="Text me about a lockdown" links={[{ href: '/pricing', label: 'See pricing' }]} />
+      <TextCta label="Text me about a lockdown" links={[{ href: '/services/account-security', label: 'How a lockdown works' }, { href: '/pricing', label: 'See pricing' }]} />
     </div>
   </section>
 
