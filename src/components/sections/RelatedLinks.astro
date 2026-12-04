@@ -178,6 +178,10 @@ import Arrow from '../ui/Arrow.astro';
   .rl-arrow { color: var(--color-wc-green) !important; display: inline-flex; }
   .rl-h { font-family: var(--wc-display) !important; font-weight: 500 !important; }
   /* Phones: two across, so a list of towns or services is half as tall. */
+  /* S463: an odd card out takes the whole last row instead of sitting alone
+     beside a gap (seven services on the town pages). */
+  @media (max-width: 1023px) { .rl-grid > .rl-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  @media (min-width: 1024px) { .rl-grid > .rl-card:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
   @media (max-width: 739px) {
     .rl-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
     .rl-link { padding: 12px 12px !important; min-height: 64px; }
