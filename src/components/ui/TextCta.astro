@@ -25,15 +25,23 @@ export interface Props {
   centered?: boolean;
   /** A project name: the prefill then says which build the visitor saw. */
   about?: string;
+  /** A filled button before the Text button, which then steps down to ghost (S453: /chere leads to /chere/join). */
+  primary?: { href: string; label: string };
 }
 
-const { label = 'Text Preston', lead, links = [], centered = false, about } = Astro.props;
+const { label = 'Text Preston', lead, links = [], centered = false, about, primary } = Astro.props;
 const sms = about ? smsAboutHref(Astro.url.pathname, about) : smsHref(Astro.url.pathname);
 ---
 <div class={`tcta${centered ? ' tcta-centered' : ''}`} data-textbar-hide>
   {lead && <p class="tcta-lead" set:html={lead} />}
   <div class="tcta-row">
-    <a href={sms} class="wc-btn wc-btn--primary tcta-btn">
+    {primary && (
+      <a href={primary.href} class="wc-btn wc-btn--primary tcta-btn">
+        <span class="tcta-label">{primary.label}</span>
+        <Arrow size={20} />
+      </a>
+    )}
+    <a href={sms} class={`wc-btn ${primary ? 'wc-btn--ghost' : 'wc-btn--primary'} tcta-btn`}>
       <span class="tcta-stack"><span class="tcta-label">{label}</span>{' '}<span class="tcta-num">{phoneDisplay}</span></span>
       <Arrow size={20} />
     </a>
