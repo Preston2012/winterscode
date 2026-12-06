@@ -1,0 +1,67 @@
+---
+import ServiceLayout from '../../components/templates/ServiceLayout.astro';
+import { serviceBySlug, towns } from '../../lib/business';
+
+// S463 (Preston 2026-12-03): the account lockdown offers he launched that day.
+// Prices published in the Service schema so search and AI answers can quote them.
+const service = serviceBySlug('account-security')!;
+const townLinks = towns.map((t) => ({ href: `/web-design-${t.slug}`, label: `${t.name}, OR`, sub: t.county }));
+---
+
+<ServiceLayout
+  service={service}
+  title="Account Security & Password Lockdown, Bandon to Coos Bay · Winters Code"
+  description="Lock down your email, phone, bank and social accounts against AI password guessing. Password manager, passkeys, carrier PIN. From $250 on the South Coast."
+  eyebrow="Services · Account Security"
+  h1="Your email is the master key."
+  sub="AI guesses passwords from what's public about you. I lock down your email, phone, bank and social accounts with you, in person in Bandon or by video anywhere on the South Coast."
+  sub2="Lockdowns from $250. You type every password; I never see them."
+  bgImage="/photo/local/facerock-sunset"
+  showcase
+  heroTextPos="top"
+  offers={[
+    { name: 'Personal lockdown', price: 250 },
+    { name: 'Business lockdown', price: 750 },
+    { name: 'Exposure add-on', price: 150 },
+  ]}
+  intro={[
+    "Attackers hold billions of passwords leaked from old breaches. AI sorts them, learns the patterns people use, then reads your public posts for your dog's name, your kid's birthday, your boat and your hometown, and builds thousands of guesses from them. <em>Personal is public now, and public is what the machine guesses first.</em>",
+    "Your phone is the other door. A number can be moved to someone else's SIM with one call to your carrier, and a code sent by text is only as strong as that phone account. Whoever gets into your email can reset your bank, your Facebook page, your domain and your payment account, one reset link at a time.",
+  ]}
+  includesTitle="What I set up with you"
+  includes={[
+    { h: 'A password manager', body: 'Your important accounts moved to long, unique passwords no machine can build out of your life.' },
+    { h: 'Stronger 2-step login', body: 'Passkeys or app-based codes on email, banking, social and domain accounts, replacing text message codes where you can.' },
+    { h: 'A breach check', body: 'Your email addresses checked against known breaches, and every exposed password changed.' },
+    { h: 'A carrier PIN', body: 'A PIN on your phone line, so moving your number to someone else\'s SIM takes more than a phone call.' },
+    { h: 'A recovery chain check', body: 'I map which account can reset which, find the one weak link that opens everything, and close it.' },
+    { h: 'Advanced protection', body: 'The strongest settings already built into your accounts and devices, Apple, Google, Microsoft, Samsung, your bank and your carrier, switched on and checked.' },
+    { h: 'Devices locked down', body: 'Updates current, storage encrypted, screen lock set and lost device tracking on, for your phone and computer.' },
+    { h: 'A plan on paper', body: 'Recovery codes saved somewhere safe, and a one-page plan for if something ever does go wrong.' },
+  ]}
+  sections={[
+    {
+      heading: 'What it costs',
+      body: [
+        '<span class="hl-green">Personal lockdown:</span> <span class="stat">$250</span>. Up to 6 accounts, your email, phone, bank and social accounts, plus advanced protection settings and up to 2 personal devices locked down and tuned.',
+        '<span class="hl-green">Business lockdown:</span> <span class="stat">$750</span>. The owner\'s personal lockdown included, plus the business: the owner and up to 5 people, shared logins moved into a business password manager, admin accounts and your domain locked down, and a checklist for when someone leaves. Bigger teams or more complex systems get a straight quote first.',
+        '<span class="hl-green">Exposure add-on:</span> <span class="stat">$150</span>. I go through your personal data settings across your accounts, search and social profiles, phone and apps, close what leaks, and take your name off the data broker lists I can reach. Less of you online means less for a machine to guess from.',
+      ],
+    },
+  ]}
+  textLabel="Text me about a lockdown"
+  textLinks={[{ href: '/pricing', label: 'See pricing' }, { href: '/services', label: 'All services' }]}
+  faq={[
+    { q: 'Do you see my passwords?', a: 'No. You type every password yourself. I never see them or keep them. I set up the tools and the settings, and you hold the keys.' },
+    { q: 'Why not just use text message codes?', a: 'A code sent by text is only as strong as the phone account behind it, and a number can be moved to someone else\'s SIM with one call to the carrier. Passkeys, security keys and app-based codes don\'t ride on your phone number.' },
+    { q: 'What do CISA and NIST recommend?', a: 'CISA tells small businesses to use a password manager, turn on multi-factor login everywhere it is offered, keep software updated and learn to spot phishing, and calls passkeys and security keys the gold standard. NIST says length beats complexity, stop forcing scheduled password changes, and change a password right away when it shows up in a breach.' },
+    { q: 'Do I need to worry about post-quantum encryption?', a: 'Not today. That upgrade happens on the providers\' end and reaches you through updates. Every Winters Code site already sits on Cloudflare, which uses post-quantum encryption with modern browsers. The risk that is already here is AI guessing passwords from what\'s public about you.' },
+    { q: 'Do I need a website from you first?', a: 'No. A lockdown stands on its own. In person in Bandon, or by video anywhere on the South Coast.' },
+  ]}
+  relatedTitle="Account security across the south coast"
+  relatedIntro="Local pages for the towns I serve."
+  relatedLinks={[
+    { href: '/pricing', label: 'Pricing', sub: 'Lockdowns from $250' },
+    ...townLinks,
+  ]}
+/>

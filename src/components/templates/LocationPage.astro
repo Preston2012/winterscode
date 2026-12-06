@@ -84,7 +84,8 @@ const {
   why,
 } = Astro.props;
 
-// Link UP to the six services.
+// Link UP to the services. S463: kept as cards past six (the seventh,
+// Account Security, flipped them to chips by default).
 const serviceLinks = services.map((s) => ({
   href: `/services/${s.slug}`,
   label: s.name,
@@ -222,7 +223,7 @@ const driveInFaq = town.faq.some((f) => /\b(minutes|hours?)\b[^.]*\b(from Bandon
     )}
     {!town.compactServices && (
       <Fold title={`What I build for ${town.name}`} meta={`${serviceLinks.length} services`}>
-        <RelatedLinks id="loc-services" title="Services" links={serviceLinks} />
+        <RelatedLinks id="loc-services" title="Services" links={serviceLinks} compact={false} />
       </Fold>
     )}
     {comboLinks.length > 0 && (

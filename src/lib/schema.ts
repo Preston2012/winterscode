@@ -96,6 +96,8 @@ export function serviceSchema(opts: {
   path: string;
   /** Optional single place name for a location-specific service page. */
   areaName?: string;
+  /** Optional fixed-price offers (USD) published with the service. */
+  offers?: { name: string; price: number }[];
 }) {
   return {
     '@context': 'https://schema.org',
@@ -111,6 +113,17 @@ export function serviceSchema(opts: {
           ...business.counties.map((name) => ({ '@type': 'AdministrativeArea', name: `${name}, Oregon` })),
           ...towns.map((t) => ({ '@type': 'City', name: `${t.name}, Oregon` })),
         ],
+    ...(opts.offers?.length
+      ? {
+          offers: opts.offers.map((o) => ({
+            '@type': 'Offer',
+            name: o.name,
+            price: o.price.toFixed(2),
+            priceCurrency: 'USD',
+            url: absUrl(opts.path),
+          })),
+        }
+      : {}),
   };
 }
 

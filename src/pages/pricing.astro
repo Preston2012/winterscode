@@ -22,7 +22,7 @@ const breadcrumbLd = breadcrumbSchema(crumbs);
 
 <BaseLayout
   title="Pricing · Sites from $1,750 · Winters Code"
-  description="Websites for Oregon coast businesses from $1,750, one price with everything in. You own it. Care optional from $75/mo. Text 541-551-0731."
+  description="Websites for Oregon coast businesses from $1,750, everything in, yours to keep. Care from $75/mo. Account lockdowns from $250. Text 541-551-0731."
   canonicalPath="/pricing"
 >
   <Fragment slot="head">
@@ -48,11 +48,11 @@ const breadcrumbLd = breadcrumbSchema(crumbs);
 
   <Tabs
     label="Rate card"
-    cols={3}
     tabs={[
       { id: 'new-site', label: 'New site', sub: '$1,750', icon: 'web' },
       { id: 'rebuild', label: 'Rebuild', sub: '$2,500 to $3,500', icon: 'auto' },
       { id: 'care', label: 'Care', sub: 'From $75 a month', icon: 'keep' },
+      { id: 'security', label: 'Security', sub: 'From $250', icon: 'lock' },
     ]}
   >
     <div slot="panel-new-site">
@@ -81,6 +81,16 @@ const breadcrumbLd = breadcrumbSchema(crumbs);
         <div class="pr-tier"><p class="pr-tier-h">Pro</p><p class="pr-tier-t">starting at <span class="wc-cu">$250</span>/mo</p><ul class="wc-bullets"><li>Everything in Basic</li><li>Unlimited reasonable edits</li><li>Edits scheduled directly with me</li><li>Quarterly performance pass, fixes made</li><li>Improvements rolled in as you grow</li></ul></div>
       </div>
       <p class="pr-p">Not required, ever. The site is yours either way. See <a href="/services#care">care plan details</a> or <a href="/services">all services</a>.</p>
+      <TextCta />
+    </div>
+    <div slot="panel-security">
+      <p class="pr-p pr-p--lead">Lock down the accounts your business runs on. You type every password; I never see them or keep them.</p>
+      <div class="pr-tiers pr-tiers--3">
+        <div class="pr-tier"><p class="pr-tier-h">Personal lockdown</p><p class="pr-tier-t"><span class="wc-cu">$250</span></p><ul class="wc-bullets"><li>Up to 6 accounts: your email, phone, bank and social</li><li>Advanced protection switched on</li><li>Up to 2 personal devices locked down and tuned</li></ul></div>
+        <div class="pr-tier"><p class="pr-tier-h">Business lockdown</p><p class="pr-tier-t"><span class="wc-cu">$750</span></p><ul class="wc-bullets"><li>The owner's personal lockdown included</li><li>The owner and up to 5 people</li><li>Shared logins moved into a business password manager</li><li>Admin accounts and your domain locked down</li><li>A checklist for when someone leaves</li></ul></div>
+        <div class="pr-tier"><p class="pr-tier-h">Exposure add-on</p><p class="pr-tier-t"><span class="wc-cu">$150</span></p><ul class="wc-bullets"><li>Personal data settings closed across your accounts, phone and apps</li><li>Your name taken off the data broker lists I can reach</li></ul></div>
+      </div>
+      <p class="pr-p">In person in Bandon, or by video anywhere on the South Coast. Bigger teams or more complex systems get a straight quote first. Everything a lockdown covers is on <a href="/services/account-security">account security</a>.</p>
       <TextCta />
     </div>
   </Tabs>
@@ -134,6 +144,7 @@ const breadcrumbLd = breadcrumbSchema(crumbs);
   .pr-tier-t .wc-cu { font-family: var(--wc-display); font-style: normal; font-size: 28px; font-weight: 500; }
   .pr-tier :global(.wc-bullets) { color: var(--color-ash-300); gap: 6px; }
   @media (min-width: 740px) { .pr-tiers { grid-template-columns: 1fr 1fr; gap: 12px; } }
+  @media (min-width: 980px) { .pr-tiers--3 { grid-template-columns: repeat(3, 1fr); } }
 
   .pr-terms { display: flex; gap: 10px; align-items: flex-start; margin: 16px 4px 0; font-size: 14.5px; line-height: 1.5; color: var(--color-ash-300); }
   .pr-terms .wc-dot { margin-top: 6px; }
