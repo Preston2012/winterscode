@@ -134,8 +134,9 @@ const FALLBACK: WorkshopData = {
     // Measured against the live apex 2026-09-11, the day of the DNS cutover,
     // PSI mobile with the project key. Not copied from the staging host.
     taylor:      [99, 100, 100, 100],
-    // Makai Painting (www.makaipainting.com), S339: lab run 2026-10-22.
-    makai:       [93, 100, 100, 100],
+    // Makai Painting (www.makaipainting.com): PSI mobile 2026-12-07 (S470), 99 to 100
+    // on all 20 pages after the 2026-11-29 speed pass (93 was the 2026-10-22 lab run).
+    makai:       [99, 100, 100, 100],
     // South Coast Cuisine (southcoastcuisine.net), S339: lab run 2026-10-22.
     jen:         [97, 100, 100, 100],
     // Grand Management (www.grandmgmt.com), S339: lab run 2026-10-28.
@@ -288,10 +289,10 @@ async function fetchPSI(
   // we keep the other sites' live scores and fall back ONLY the failed
   // one. This protects the homepage from "all-or-nothing" PSI outages.
   // PSI mobile lab perf is noisy run-to-run (cold-cache + throttling jitter
-  // can swing perf several points). Lighthouse's own guidance is to take the
-  // median of multiple runs. We sample each site 3 times and report the
-  // per-category median so a single low sample never sticks for the cache TTL.
-  const RUNS = 3;
+  // can swing perf several points). One run per site per turn: the max of the
+  // last seven runs (HIST_KEY below) is what smooths the noise. S470: three runs
+  // per site overran the Worker's six open connections; see the rotation below.
+  const RUNS = 1;
   const singleRun = async (url: string): Promise<[number, number, number, number] | null> => {
     try {
       const psiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=performance&category=accessibility&category=seo&category=best-practices&strategy=mobile&key=${key}`;
@@ -338,23 +339,41 @@ async function fetchPSI(
   // Measure the canonical www directly. The old PSI Lighthouse-500 on www is
   // resolved (verified May 2026, www PSI ~96). Measuring the bare apex paid the
   // 301 to www redirect penalty (~92 vs ~96 on www); www matches the sogn entry.
-  const [wc, sogn, baseline, bbtd, seabreeze, golf, taylor, makai, jen, grand] = await Promise.all([
-    auditSite('https://winterscode.com', FALLBACK.lighthouse.winterscode),
-    auditSite('https://www.sogncontracting.com', FALLBACK.lighthouse.sogn),
-    auditSite('https://www.baseline.marketing', FALLBACK.lighthouse.baseline),
-    auditSite('https://www.bandonbythedunesrealtee.net', FALLBACK.lighthouse.bbtd),
-    auditSite('https://seabreeze.llc', FALLBACK.lighthouse.seabreeze),
-    auditSite('https://professorsgolf.com', FALLBACK.lighthouse.golf),
+  // S470: one run per site, five sites per refresh, in turn. A Worker keeps at most six
+  // connections open at once; 10 sites x 3 runs queued 30 fetches whose 22 s timeouts ran
+  // while they waited, so the sites late in the list (golf, makai, jen) never landed a run
+  // and the wall showed their fallbacks. Five fetches fit in one wave, and the max-of-7
+  // history below carries each site between its turns (every second refresh, about hourly).
+  type Q4 = [number, number, number, number];
+  const L = FALLBACK.lighthouse;
+  const SITES: [string, Q4][] = [
+    ['https://winterscode.com', L.winterscode],
+    ['https://www.sogncontracting.com', L.sogn],
+    ['https://www.baseline.marketing', L.baseline],
+    ['https://www.bandonbythedunesrealtee.net', L.bbtd],
+    ['https://seabreeze.llc', L.seabreeze],
+    ['https://professorsgolf.com', L.golf],
     // Added 2026-09-11 at the cutover. The apex is canonical here: it serves the
     // build directly and does not redirect, so there is no www penalty to dodge.
-    auditSite('https://ussurveysupply.com', FALLBACK.lighthouse.taylor),
+    ['https://ussurveysupply.com', L.taylor],
     // S339: Makai's apex 301s to www, so www is measured, as with Sogn.
-    auditSite('https://www.makaipainting.com', FALLBACK.lighthouse.makai),
+    ['https://www.makaipainting.com', L.makai],
     // S339: South Coast Cuisine serves the apex; www 301s to it.
-    auditSite('https://southcoastcuisine.net', FALLBACK.lighthouse.jen),
+    ['https://southcoastcuisine.net', L.jen],
     // S339: Grand's apex 301s to www, so www is measured.
-    auditSite('https://www.grandmgmt.com', FALLBACK.lighthouse.grand),
-  ]);
+    ['https://www.grandmgmt.com', L.grand],
+  ];
+  const BATCH = 5;
+  const CURSOR_KEY = 'workshop:psi:cursor:v1';
+  let cursor = 0;
+  if (kv) {
+    try { cursor = (Number(await kv.get(CURSOR_KEY)) || 0) % SITES.length; } catch { /* start at 0 */ }
+    try { await kv.put(CURSOR_KEY, String((cursor + BATCH) % SITES.length), { expirationTtl: 60 * 60 * 24 * 30 }); } catch { /* non-fatal */ }
+  }
+  const turn = new Set(Array.from({ length: BATCH }, (_, i) => (cursor + i) % SITES.length));
+  const [wc, sogn, baseline, bbtd, seabreeze, golf, taylor, makai, jen, grand] = await Promise.all(
+    SITES.map(([url, fb], i) => (turn.has(i) ? auditSite(url, fb) : Promise.resolve(fb))),
+  );
   // Source flag is 'live' if any site returned non-fallback data.
   // UI shows "live · partial" when not all 3 succeeded.
   const isLive =
